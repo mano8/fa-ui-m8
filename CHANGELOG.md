@@ -75,6 +75,20 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **Both stacks pin the fleet's 2026-12 service releases.** `dev_ui_m8` and
+  `hardened_ui_m8` (compose, production overlay and `README.md`) and
+  `compose_policy_tests/test_compose_image_pins.py` move
+  `tepochtli/fa-auth-m8` `2.2.3` → `2.2.4`, `tepochtli/media-service-m8`
+  `3.0.2` → `3.0.3` and `tepochtli/media-worker-m8` `1.0.2` → `1.0.3`. Each
+  tag was published and read back from Docker Hub before it was pinned:
+  - fa-auth-m8 `2.2.4` on 2026-12-01: auth-sdk-m8 `3.2.2`.
+  - media-service-m8 `3.0.3` on 2026-12-03: fastapi-m8 `4.6.1`,
+    auth-sdk-m8 `3.2.2`, media-sdk-m8 `1.0.2`.
+  - media-worker-m8 `1.0.3` on 2026-12-03: media-sdk-m8 `1.0.2`,
+    imgtools_m8 `2.1.4`.
+
+  All three carry shipped-lock CVE fixes (PyJWT, certifi and urllib3, among
+  others). No env key changes.
 - **The app runs `@astrojs/react` 7, Starlight 0.42 and React 19.3 on the
   plugin releases that admit them.** The `app/package.json` floors move to
   the newest published versions, each read back as npm `latest`:
