@@ -14,8 +14,8 @@ Previously unpinned images and their required pins (both stacks):
 
 Previously :latest service images now carry explicit version pins (both stacks
 track the same fleet versions):
-  tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.2.4
-  tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.3
+  tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.2.5
+  tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.4
   tepochtli/media-worker-m8  → tepochtli/media-worker-m8:1.0.3
 """
 
@@ -39,13 +39,14 @@ _PREVIOUSLY_BARE = {
 }
 _PREVIOUSLY_LATEST = {
     # Tracks the pin the stacks actually carry: the JTI-status v2 issuer floor is
-    # fa-auth-m8 2.0.0, and the stacks are pinned to 2.2.4 - 2.1.0 shipped the
+    # fa-auth-m8 2.0.0, and the stacks are pinned to 2.2.5 - 2.1.0 shipped the
     # JWKS kid/key-binding fixes (audit J1-J4), 2.2.0 realigns the issuer onto
     # auth-sdk-m8 3.2.0 (the consumer half of J3), 2.2.1 makes the bundled
     # init-keys.sh verify the kid binding on a keys-exist rerun (W3.1),
     # 2.2.3 carries the patch layer, the aligned lock and the UTC session
-    # clock (B23, B29, B30), and 2.2.4 moves onto auth-sdk-m8 3.2.2 with the
-    # shipped-lock CVE fixes.
+    # clock (B23, B29, B30), 2.2.4 moves onto auth-sdk-m8 3.2.2 with the
+    # shipped-lock CVE fixes, and 2.2.5 moves onto auth-sdk-m8 3.2.3 /
+    # fastapi-m8 4.6.2 with redis 8.
     # media-service-m8 3.0.0 and media-worker-m8 1.0.0 (Wave 7 recut, was
     # 2.3.0/0.5.0) fold the object-storage backend migration's Waves 1-4
     # (T26-changelog-release) plus the Wave 7 legacy-shim removal and SDK
@@ -53,11 +54,13 @@ _PREVIOUSLY_LATEST = {
     # found by the Wave 8 live run (T31-operator-closeout), 3.0.2 /
     # media-worker-m8 1.0.2 carry the same B23/B29/B30 releases, and 3.0.3 /
     # media-worker-m8 1.0.3 carry the fastapi-m8 4.6.1 / media-sdk-m8 1.0.2
-    # cascade and the shipped-lock CVE fixes.
-    # All three tags were published and read back from Docker Hub
-    # (2026-12-01 / 2026-12-03) before they were pinned here.
-    "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.2.4",
-    "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.3",
+    # cascade and the shipped-lock CVE fixes; media-service-m8 3.0.4 carries
+    # the fastapi-m8 4.6.2 / auth-sdk-m8 3.2.3 cascade.
+    # fa-auth-m8 2.2.5 and media-service-m8 3.0.4 are pinned ahead of their
+    # publish (pre-publish pin alignment, 2026-12-06); media-worker-m8 1.0.3
+    # was published and read back from Docker Hub (2026-12-03).
+    "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.2.5",
+    "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.4",
     "tepochtli/media-worker-m8": "tepochtli/media-worker-m8:1.0.3",
 }
 
