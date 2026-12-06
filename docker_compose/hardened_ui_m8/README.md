@@ -42,7 +42,7 @@ not exposed through that network.
 | Service | Image/build | Local access |
 | --- | --- | --- |
 | traefik | `traefik:v3.7.5` | `:8000`, `:4430`, `127.0.0.1:9000`, `127.0.0.1:8080` |
-| auth_user_service | `tepochtli/fa-auth-m8:2.2.5` | `/user` via Traefik |
+| auth_user_service | `tepochtli/fa-auth-m8:2.3.0` | `/user` via Traefik |
 | media_service | local `../../media_service` build | `/media` via Traefik |
 | ui | local `../../` build (`docker/Dockerfile`) | `/` via Traefik, static build served by sirv-cli |
 | m8_db | `postgres:18.4-alpine` | internal data network |
@@ -388,7 +388,9 @@ committed.
   `auth_user_service` (via `docker-compose.production.yml`). Must be set:
   `DB_USER`, `DB_PASSWORD`, `REDIS_PASSWORD`, `ACCESS_KEY_ID`,
   `REFRESH_SECRET_KEY`, `FIRST_SUPERUSER_PASSWORD`, `PRIVATE_API_SECRET`,
-  `SESSION_SECRET`, `TOKENS_ENCRYPTION_KEY`, `EVENT_SIGNING_KEY`.
+  `PRIVATE_API_CONSUMERS` (the `sha256$` digest of media-service's
+  `PRIVATE_API_SECRET`; the issuer refuses to start without it in
+  production), `SESSION_SECRET`, `TOKENS_ENCRYPTION_KEY`, `EVENT_SIGNING_KEY`.
 - `grafana.env.example` → `grafana.env`, read by `grafana`. Must be set:
   `GF_SECURITY_ADMIN_PASSWORD`.
 - `media.env.example` → `media.env`, read by `media_service`, `storage-config`,

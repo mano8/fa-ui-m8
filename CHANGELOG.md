@@ -79,6 +79,31 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **`auth-sdk-m8` 3.3.0 cascade: stacks, app floor and env templates.**
+  `dev_ui_m8` and `hardened_ui_m8` (base and production) pin
+  `tepochtli/fa-auth-m8:2.3.0` and `tepochtli/media-service-m8:3.0.5`, both
+  published and read back from Docker Hub on 2026-12-06 (in-container
+  `__version__` equal to the tag, on `fastapi-m8` 4.7.0 / `auth-sdk-m8`
+  3.3.0); the stack READMEs and `test_compose_image_pins.py` follow.
+  `app/` raises `@mano8/astro-auth-m8` `^2.7.3` → `^2.7.4` (npm `latest`,
+  provenance attached), and the lock moves that one package. Every stack env
+  template was audited by key name against the released settings
+  (`fa-auth-m8` 2.3.0, `media-service-m8` 3.0.5, `prompt-engine-m8` 2.2.3,
+  `reparto-docente-m8` 2.2.4, `media-worker-m8` 1.0.3): no unknown key and
+  no missing required key.
+- **The production issuer template boots.** `hardened_ui_m8/
+  auth.env.production.example` sets `ENVIRONMENT=production` and
+  `STRICT_PRODUCTION_MODE=true` but listed no `PRIVATE_API_CONSUMERS`, so the
+  issuer refused to start (`fa-auth-m8` requires the per-consumer registry in
+  production). It now registers `media-service` with a single-quoted
+  `sha256$` digest placeholder (Compose would otherwise interpolate the `$`),
+  names the Docker-secret `PRIVATE_API_CONSUMERS_FILE` form as preferred, and
+  the README checklist lists the key. `media.env.production.example` now
+  says its `PRIVATE_API_SECRET` is the plaintext of that entry, not a copy
+  of the issuer's own `PRIVATE_API_SECRET`.
+- The auth templates document `fa-auth-m8` 2.3.0's two-secret rotation of
+  `PRIVATE_API_CONSUMERS` (no `401`/`503` window).
+
 - **The app runs the 2026-12 `@mano8` plugin releases.** `app/package.json`
   floors move to the newest published versions, each read back as npm
   `latest` with provenance on 2026-12-06, in the order they were released:
