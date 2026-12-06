@@ -87,8 +87,8 @@ entry rather than a per-release history.
   `@mano8/astro-prompt-m8` `^2.2.2` → `^2.2.3` and `@mano8/astro-reparto-m8`
   `^2.3.2` → `^2.3.3`. Each clears its own npm advisories and moves to the
   Node 26 baseline; the service plugins test against `media-service-m8`
-  `3.0.4`, `prompt-engine-m8` `2.2.2` and `reparto-docente-m8` `2.2.3`, the
-  versions these stacks pin. The lock moves those five packages only.
+  `3.0.4` (the version these stacks pin), `prompt-engine-m8` `2.2.2` and
+  `reparto-docente-m8` `2.2.3`. The lock moves those five packages only.
 - **Both stacks pin the fleet's 2026-12 service releases.** `dev_ui_m8` and
   `hardened_ui_m8` (compose, production overlay and `README.md`) and
   `compose_policy_tests/test_compose_image_pins.py` move
