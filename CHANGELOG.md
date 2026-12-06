@@ -50,6 +50,10 @@ entry rather than a per-release history.
 
 ### Security
 
+- **The app lock clears every npm advisory.** `main`'s lock failed CI's
+  `npm audit --audit-level=high` with 33 advisories (2 critical, 12 high),
+  among them vite, ws and zod. `npm audit fix` (no `--force`) on top of the
+  Dependabot updates above leaves `npm audit` at 0.
 - **The runtime image's static server installs from a hash-pinned lock**
   (`B38-static-server-lock`, finding `G37`). The server stage ran
   `npm install sirv-cli@3.0.1`, which pins one package: its eight direct
@@ -75,6 +79,46 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **Both stacks pin the fleet's 2026-12 service releases.** `dev_ui_m8` and
+  `hardened_ui_m8` (compose, production overlay and `README.md`) and
+  `compose_policy_tests/test_compose_image_pins.py` move
+  `tepochtli/fa-auth-m8` `2.2.3` → `2.2.4`, `tepochtli/media-service-m8`
+  `3.0.2` → `3.0.3` and `tepochtli/media-worker-m8` `1.0.2` → `1.0.3`. Each
+  tag was published and read back from Docker Hub before it was pinned:
+  - fa-auth-m8 `2.2.4` on 2026-12-01: auth-sdk-m8 `3.2.2`.
+  - media-service-m8 `3.0.3` on 2026-12-03: fastapi-m8 `4.6.1`,
+    auth-sdk-m8 `3.2.2`, media-sdk-m8 `1.0.2`.
+  - media-worker-m8 `1.0.3` on 2026-12-03: media-sdk-m8 `1.0.2`,
+    imgtools_m8 `2.1.4`.
+
+  All three carry shipped-lock CVE fixes (PyJWT, certifi and urllib3, among
+  others). No env key changes.
+
+  Then `tepochtli/fa-auth-m8` `2.2.4` → `2.2.5` (`auth-sdk-m8` 3.2.3,
+  `redis` 8.2.0), published and read back on 2026-12-06: in-container
+  `__version__` and `/meta` version `2.2.5`, contract `2.0`. No env key
+  changes.
+
+  Then `tepochtli/media-service-m8` `3.0.3` → `3.0.4` (fastapi-m8 `4.6.2`,
+  auth-sdk-m8 `3.2.3`), published and read back on 2026-12-06: in-container
+  `__version__` `3.0.4`. No env key changes.
+- **CI, the images and the app move to the Node 26 LTS baseline.** The
+  Quality, Plugin composition and Security jobs and coverage upload run on
+  Node `26.14.0`; the test matrix is `22.23.4`, `24.x` and `26.14.0`.
+  `app/package.json` `engines.node` moves `>=22.18.0` → `>=22.23.4`, the
+  floor astro 7.4 declares. `docker/Dockerfile` and `docker/Dockerfile.dev`
+  move to the current `node:26-trixie` / `node:26-trixie-slim` digests, both
+  Node `26.14.0`. `actions/setup-node` 7.1.0, `actions/setup-python` 7.1.0 and
+  `actions/upload-artifact` 7.0.2 (Dependabot #56–#59).
+- **App dependencies take the open Dependabot updates that the fleet
+  accepts.** astro `^7.4.14`, zod `^4.6.7`, shadcn `^4.24.1`, vitest and
+  `@vitest/coverage-v8` `^5.1.2` (moved together), happy-dom `^21.0.4`, and
+  the lock-only moves of #43, #49–#51, #54, #55 and #60–#64. The newer shadcn
+  no longer pulls `@modelcontextprotocol/sdk`, so `hono`,
+  `@hono/node-server`, `proxy-addr` and `ajv-formats` leave the tree, and the
+  `ajv-formats` waiver in `app/dependency-compat.waivers.json` is removed
+  (the gate refuses a waiver that matches nothing). `@tanstack/react-table`
+  stays on 8 (#44 is not taken): `@mano8/astro-ui-m8` peers `^8.21.3`.
 - **The app runs `@astrojs/react` 7, Starlight 0.42 and React 19.3 on the
   plugin releases that admit them.** The `app/package.json` floors move to
   the newest published versions, each read back as npm `latest`:
