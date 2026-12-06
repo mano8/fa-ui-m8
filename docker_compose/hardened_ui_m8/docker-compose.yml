@@ -666,7 +666,7 @@ services:
       - scan_net
 
   media_service:
-    image: tepochtli/media-service-m8:3.0.3
+    image: tepochtli/media-service-m8:3.0.4
     security_opt:
       - no-new-privileges:true
     cap_drop:

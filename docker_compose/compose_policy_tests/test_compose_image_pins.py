@@ -15,7 +15,7 @@ Previously unpinned images and their required pins (both stacks):
 Previously :latest service images now carry explicit version pins (both stacks
 track the same fleet versions):
   tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.2.5
-  tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.3
+  tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.4
   tepochtli/media-worker-m8  → tepochtli/media-worker-m8:1.0.3
 """
 
@@ -54,11 +54,12 @@ _PREVIOUSLY_LATEST = {
     # found by the Wave 8 live run (T31-operator-closeout), 3.0.2 /
     # media-worker-m8 1.0.2 carry the same B23/B29/B30 releases, and 3.0.3 /
     # media-worker-m8 1.0.3 carry the fastapi-m8 4.6.1 / media-sdk-m8 1.0.2
-    # cascade and the shipped-lock CVE fixes.
+    # cascade and the shipped-lock CVE fixes, and 3.0.4 moves onto
+    # fastapi-m8 4.6.2 / auth-sdk-m8 3.2.3.
     # All three tags were published and read back from Docker Hub
-    # (2026-12-01 / 2026-12-03) before they were pinned here.
+    # (2026-12-01 / 2026-12-03 / 2026-12-06) before they were pinned here.
     "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.2.5",
-    "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.3",
+    "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.4",
     "tepochtli/media-worker-m8": "tepochtli/media-worker-m8:1.0.3",
 }
 
