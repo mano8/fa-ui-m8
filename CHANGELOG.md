@@ -89,6 +89,11 @@ entry rather than a per-release history.
 
   All three carry shipped-lock CVE fixes (PyJWT, certifi and urllib3, among
   others). No env key changes.
+
+  Then `tepochtli/fa-auth-m8` `2.2.4` → `2.2.5` (`auth-sdk-m8` 3.2.3,
+  `redis` 8.2.0), published and read back on 2026-12-06: in-container
+  `__version__` and `/meta` version `2.2.5`, contract `2.0`. No env key
+  changes.
 - **The app runs `@astrojs/react` 7, Starlight 0.42 and React 19.3 on the
   plugin releases that admit them.** The `app/package.json` floors move to
   the newest published versions, each read back as npm `latest`:
