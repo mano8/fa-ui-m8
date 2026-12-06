@@ -79,6 +79,16 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **The app runs the 2026-12 `@mano8` plugin releases.** `app/package.json`
+  floors move to the newest published versions, each read back as npm
+  `latest` with provenance on 2026-12-06, in the order they were released:
+  `@mano8/astro-ui-m8` `^1.5.3` → `^1.5.4`, `@mano8/astro-auth-m8` `^2.7.2`
+  → `^2.7.3`, then `@mano8/astro-media-m8` `^2.3.2` → `^2.3.3`,
+  `@mano8/astro-prompt-m8` `^2.2.2` → `^2.2.3` and `@mano8/astro-reparto-m8`
+  `^2.3.2` → `^2.3.3`. Each clears its own npm advisories and moves to the
+  Node 26 baseline; the service plugins test against `media-service-m8`
+  `3.0.4`, `prompt-engine-m8` `2.2.2` and `reparto-docente-m8` `2.2.3`, the
+  versions these stacks pin. The lock moves those five packages only.
 - **Both stacks pin the fleet's 2026-12 service releases.** `dev_ui_m8` and
   `hardened_ui_m8` (compose, production overlay and `README.md`) and
   `compose_policy_tests/test_compose_image_pins.py` move
