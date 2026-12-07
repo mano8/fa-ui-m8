@@ -79,6 +79,40 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **`fa-auth-m8` 2.4.0 cascade: stacks, plugin floors, proxy trust and env
+  templates.**
+  - **Image pins.** `dev_ui_m8` and `hardened_ui_m8` (base and production)
+    pin `tepochtli/fa-auth-m8:2.4.0`, the account-security release, and
+    `tepochtli/media-service-m8:3.0.6`. Both were published and read back
+    from Docker Hub on 2026-12-07, with in-container `__version__` equal to
+    the tag. The stack READMEs and `test_compose_image_pins.py` follow.
+  - **App floors.** `app/` floors every plugin on the release that tracks
+    those servers:
+    - `@mano8/astro-auth-m8` `^2.7.4` → `^2.7.5`, which tracks `fa-auth-m8`
+      2.4.0;
+    - the optional `@mano8/astro-media-m8` `^2.3.3` → `^2.3.5`;
+    - `@mano8/astro-prompt-m8` `^2.2.3` → `^2.2.5`;
+    - `@mano8/astro-reparto-m8` `^2.3.3` → `^2.3.5`.
+
+    Each is npm `latest` with provenance, and its tarball's `integrity`
+    matches the registry. The lock moves those four packages.
+  - **Proxy trust.** Every stack pins Traefik to `172.16.0.2` on its app
+    network. An `ip_range` of `172.16.1.0/24` keeps that address out of
+    dynamic allocation. Each `auth.env*` template sets
+    `TRUSTED_PROXY_IPS=172.16.0.2/32`.
+    - Before this, the issuer trusted forwarded headers from the default
+      `172.16.0.0/12`, so any sibling container could forge
+      `X-Forwarded-For` and get a fresh per-IP login budget.
+    - An existing real `auth.env` keeps working without the line, because
+      the default still includes Traefik. Add the line to close the gap.
+  - **Env templates.**
+    - The local Google callback examples use the issuer's `/user` prefix.
+      `fa-auth-m8` 2.4.0 requires `GOOGLE_OAUTH_REDIRECT_URI` whenever
+      Google is enabled.
+    - Every stack env template carries, commented, each setting that its
+      service's own templates document. While a line stays commented, the
+      service default applies.
+
 - **`auth-sdk-m8` 3.3.0 cascade: stacks, app floor and env templates.**
   `dev_ui_m8` and `hardened_ui_m8` (base and production) pin
   `tepochtli/fa-auth-m8:2.3.0` and `tepochtli/media-service-m8:3.0.5`, both
