@@ -135,6 +135,14 @@ class TestOverlayShape:
         assert "MIGRATIONS" in text
         assert "alembic upgrade head" in text
 
+    def test_overlay_documents_the_media_packaged_chain(self):
+        # media-service-m8 T36: the gated rollout applies only the `pkg` branch.
+        text = OVERLAY.read_text()
+        assert (
+            "run --rm media_service alembic -c /opt/media_service/alembic.ini "
+            "upgrade pkg@head"
+        ) in text
+
 
 # ── production env examples: fail-closed secrets + production posture ─────────
 

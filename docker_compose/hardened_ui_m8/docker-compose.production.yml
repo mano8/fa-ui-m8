@@ -48,6 +48,13 @@
 #   docker compose -f docker-compose.yml -f docker-compose.production.yml \
 #     run --rm auth_user_service alembic upgrade head
 #
+# and, for media: the pinned 3.0.6 image takes the same `alembic upgrade head`;
+# from the media-service-m8 release carrying its packaged chain (T36) the
+# command is
+#
+#   docker compose -f docker-compose.yml -f docker-compose.production.yml \
+#     run --rm media_service alembic -c /opt/media_service/alembic.ini upgrade pkg@head
+#
 # then start the app normally. See the production section of the stack README.
 
 services:
