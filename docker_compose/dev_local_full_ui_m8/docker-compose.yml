@@ -36,7 +36,9 @@ services:
   # app containers all run as the non-root `appuser` (uid/gid 1000) and each
   # autogenerates its initial revision into /opt/shared_migrations/<service>/versions
   # (auth_user for the issuer, m8_app for the fastapi_full consumer, one subdir per
-  # consumer microservice). Creating that subdir fails with EACCES while the root is
+  # consumer microservice). media-service-m8 from its packaged-migration release
+  # (T36) generates nothing: it applies its own `pkg` chain and only reads a legacy
+  # root left in media/versions. Creating that subdir fails with EACCES while the root is
   # root-owned. Handing the shared root to uid 1000 lets every m8 service create and
   # write its own migration subdir. Runs to completion before any service starts.
   migrations-init:
