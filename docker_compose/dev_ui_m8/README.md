@@ -28,6 +28,10 @@ Browser / Frontend
 ```
 
 `app_net` is external-facing for Traefik, app services, and observability.
+Traefik holds the fixed address `172.16.0.2` on it, and every other container
+gets one from `172.16.1.0/24`. `auth.env` sets `TRUSTED_PROXY_IPS=172.16.0.2/32`,
+so the auth service reads `X-Forwarded-For` only from Traefik and no sibling
+container can choose its own client IP.
 `data_net` is internal and has no gateway; DB, Redis, and object storage are
 not exposed through that network.
 
@@ -41,7 +45,7 @@ not exposed through that network.
 | Service | Image/build | Local access |
 | --- | --- | --- |
 | traefik | `traefik:v3.7.5` | `:8000`, `:4430`, `127.0.0.1:9000`, `127.0.0.1:8080` |
-| auth_user_service | `tepochtli/fa-auth-m8:2.3.0` | `/user` via Traefik |
+| auth_user_service | `tepochtli/fa-auth-m8:2.4.0` | `/user` via Traefik |
 | media_service | local `../../media_service` build | `/media` via Traefik |
 | m8_db | `postgres:18.4-alpine` | internal data network |
 | redis_cache | `redis:8.8.0-alpine` | auth Redis — internal data network |
