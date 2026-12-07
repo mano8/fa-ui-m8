@@ -11,6 +11,22 @@ entry rather than a per-release history.
 
 ### Added
 
+- **Sign-in offers every OAuth provider the auth service enables** (`C4`).
+  The sign-in page reads `oauth_providers` from the auth service's `/meta`
+  and renders one button per provider. Google keeps the shared form's
+  button and its `/google-api/login-url/` path. Any other provider starts on
+  `/oauth/{provider}/login-url/` (fa-auth-m8 2.5.0+). A service that
+  publishes no list, or a `/meta` that fails, offers Google alone, as
+  before. `PUBLIC_AUTH_GOOGLE_ENABLED=false` still hides Google, and the
+  redirect-target policy now gates every provider
+  (`isOAuthLoginAvailable`). The callback page is provider-neutral:
+  `useOAuthLogin` replaces `useGoogleLogin`, the one-time `auth_code` is
+  redeemed the same way whatever the provider, and the service's
+  `google_signin_failed` / `oauth_signin_failed` codes show one translated
+  message. This works with the published `@mano8/astro-auth-m8` 2.7.5.
+  `src/lib/oauthProviders.ts` is in the 100% coverage gate, and
+  `oauth-provider-neutral.test.tsx` proves the flow with a test provider.
+
 - **A lock that does not pin every package fails the build**
   (`B34-npm-lock-integrity-guard`, finding `G34`(b)).
   `app/scripts/verify-lock-integrity.mjs` (`npm run verify:lock-integrity`)

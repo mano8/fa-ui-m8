@@ -1,6 +1,7 @@
 // src/components/auth/OAuthCallback.tsx
 import { useEffect, useState } from "react";
-import { useGoogleLogin } from "../../hooks/auth/useGoogleLogin";
+import { useOAuthLogin } from "../../hooks/auth/useOAuthLogin";
+import { isSigninFailureCode } from "../../lib/oauthProviders";
 import { AuthProvider } from "./AuthProvider";
 import { localePath } from "../../lib/locale";
 import { getTranslations, type Locale } from "../../content/i18n/app";
@@ -23,8 +24,13 @@ export function readOAuthCallback(location: Location): {
   };
 }
 
+/**
+ * The callback page is the same for every provider: fa-auth-m8 hands back a
+ * one-time `auth_code` (or an `error`) and the code already names the
+ * provider, so nothing here depends on which one the user chose.
+ */
 function CallbackHandler({ locale }: { locale: Locale }) {
-  const { complete } = useGoogleLogin();
+  const { complete } = useOAuthLogin();
   const t = getTranslations(locale).auth.callback;
   const [error, setError] = useState<string | null>(null);
 
@@ -32,7 +38,8 @@ function CallbackHandler({ locale }: { locale: Locale }) {
     const { code, error: oauthError } = readOAuthCallback(window.location);
 
     if (oauthError) {
-      setError(oauthError);
+      // `google_signin_failed`, `oauth_signin_failed`: one neutral message.
+      setError(isSigninFailureCode(oauthError) ? t.signinFailed : oauthError);
       return;
     }
 
@@ -48,7 +55,7 @@ function CallbackHandler({ locale }: { locale: Locale }) {
     } else {
       setError(t.missingCode);
     }
-  }, [complete, locale, t.missingCode, t.payloadFailed]);
+  }, [complete, locale, t.missingCode, t.payloadFailed, t.signinFailed]);
 
   if (error) {
     return (

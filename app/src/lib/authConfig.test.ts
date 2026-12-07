@@ -3,6 +3,7 @@ import {
   getOAuthRedirect,
   getOAuthRedirectPrefixes,
   isGoogleLoginAvailable,
+  isOAuthLoginAvailable,
   isValidOAuthRedirect,
   isValidOAuthRedirectOverride,
 } from '@/lib/authConfig';
@@ -247,6 +248,24 @@ describe('isGoogleLoginAvailable', () => {
     expect(
       isGoogleLoginAvailable('en', {
         PUBLIC_AUTH_OAUTH_REDIRECT: 'http://app.example.com/en/auth/callback',
+      }),
+    ).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// isOAuthLoginAvailable — provider-neutral, ignores PUBLIC_AUTH_GOOGLE_ENABLED
+// ---------------------------------------------------------------------------
+
+describe('isOAuthLoginAvailable', () => {
+  it('stays available when only Google is disabled', () => {
+    expect(isOAuthLoginAvailable('en', { PUBLIC_AUTH_GOOGLE_ENABLED: 'false' })).toBe(true);
+  });
+
+  it('follows the redirect-override policy', () => {
+    expect(
+      isOAuthLoginAvailable('en', {
+        PUBLIC_AUTH_OAUTH_REDIRECT: 'https://app.example.com/en/auth/callback',
       }),
     ).toBe(false);
   });

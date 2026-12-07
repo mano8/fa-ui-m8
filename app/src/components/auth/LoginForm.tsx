@@ -1,11 +1,13 @@
 // src/components/auth/LoginForm.tsx
+import { useState } from "react";
 import {
   LoginForm as SharedLoginForm,
   type LoginFormProps as SharedLoginFormProps,
 } from "@mano8/astro-auth-m8/default-ui";
-import { useGoogleLogin } from "../../hooks/auth/useGoogleLogin";
-import { isGoogleLoginAvailable } from "../../lib/authConfig";
+import { useOAuthLogin } from "../../hooks/auth/useOAuthLogin";
+import { useOAuthProviders } from "../../hooks/auth/useOAuthProviders";
 import { localeFromPath } from "../../lib/locale";
+import { continueWithLabel } from "../../lib/oauthProviders";
 import { buttonVariants } from "../ui/button";
 
 export type LoginFormProps = Pick<
@@ -21,7 +23,12 @@ export type LoginFormProps = Pick<
   | "signinLabel"
   | "orText"
   | "googleUnavailableText"
->;
+> & {
+  /** Label for any provider other than Google; `{provider}` is replaced. */
+  continueWithText?: string;
+  /** Shown when another provider's sign-in cannot start; `{provider}` is replaced. */
+  providerUnavailableText?: string;
+};
 
 const inputClassName =
   "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40";
@@ -37,17 +44,56 @@ function GoogleIcon() {
   );
 }
 
-export function LoginForm(props: LoginFormProps = {}) {
-  const { start: startGoogleLogin } = useGoogleLogin();
+export function LoginForm({
+  continueWithText = "Continue with {provider}",
+  providerUnavailableText = "Sign-in with {provider} is not available.",
+  ...props
+}: LoginFormProps = {}) {
+  const { start } = useOAuthLogin();
+  const [failedProvider, setFailedProvider] = useState<string | null>(null);
   const locale = typeof window === "undefined" ? "en" : localeFromPath(window.location.pathname);
-  const googleAvailable = typeof window !== "undefined" && isGoogleLoginAvailable(locale);
+  const providers = useOAuthProviders(locale);
+  const googleEnabled = providers.includes("google");
+  // Google keeps the shared form's own button; every other provider the
+  // issuer enables gets one below it, in the same style.
+  const otherProviders = providers.filter((id) => id !== "google");
+
+  const after = otherProviders.length ? (
+    <>
+      {googleEnabled ? null : (
+        <div className="relative my-2 w-full text-center text-xs after:absolute after:left-0 after:top-1/2 after:-z-10 after:h-[1px] after:w-full after:bg-border">
+          <span className="bg-background px-2 text-muted-foreground uppercase">{props.orText ?? "or"}</span>
+        </div>
+      )}
+      {otherProviders.map((id) => (
+        <button
+          key={id}
+          type="button"
+          data-provider={id}
+          className={buttonVariants({ variant: "outline", className: "w-full" })}
+          onClick={() => {
+            setFailedProvider(null);
+            start(id).catch(() => setFailedProvider(id));
+          }}
+        >
+          {continueWithLabel(continueWithText, id)}
+        </button>
+      ))}
+      {failedProvider ? (
+        <p role="alert" className="text-xs text-destructive">
+          {continueWithLabel(providerUnavailableText, failedProvider)}
+        </p>
+      ) : null}
+    </>
+  ) : undefined;
 
   return (
     <SharedLoginForm
       {...props}
-      googleEnabled={googleAvailable}
+      googleEnabled={googleEnabled}
       googleIcon={<GoogleIcon />}
-      onGoogleLogin={startGoogleLogin}
+      onGoogleLogin={() => start("google")}
+      after={after}
       classNames={{
         root: "not-content group/card flex w-full max-w-md flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
         header: "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
@@ -65,6 +111,7 @@ export function LoginForm(props: LoginFormProps = {}) {
         dividerText: "bg-background px-2 text-muted-foreground uppercase",
         googleButton: buttonVariants({ variant: "outline", className: "w-full" }),
         googleIcon: "mr-2 inline-flex",
+        after: "flex flex-col items-center gap-3 px-(--card-spacing)",
       }}
     />
   );

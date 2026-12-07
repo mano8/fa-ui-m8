@@ -14,6 +14,7 @@ export default {
       signingIn: "Iniciando sesión...",
 
       google: "Continuar con Google",
+      continueWith: "Continuar con {provider}",
 
       invalidCredentials:
         "Credenciales inválidas. Verifica tu correo electrónico y contraseña.",
@@ -24,6 +25,7 @@ export default {
       newUser: "¿Nuevo en la plataforma?",
       registered: "Registro completado. Inicia sesión abajo.",
       googleUnavailable: "El inicio de sesión con Google no está disponible.",
+      providerUnavailable: "El inicio de sesión con {provider} no está disponible.",
     },
     signup: {
       title: "Crear una cuenta",
@@ -219,6 +221,8 @@ export default {
     },
 
     callback: {
+      signinFailed:
+        "El inicio de sesión con este proveedor ha fallado. Inténtalo de nuevo.",
       payloadFailed: "Falló la validación de la respuesta OAuth.",
       missingCode:
         "Falta el código de autorización en los parámetros de respuesta.",

@@ -14,6 +14,7 @@ export default {
       signingIn: "Signing in...",
 
       google: "Continue with Google",
+      continueWith: "Continue with {provider}",
 
       invalidCredentials:
         "Invalid credentials. Please verify your email and password.",
@@ -24,6 +25,7 @@ export default {
       newUser: "New to the platform?",
       registered: "Registration successful! Please sign in below.",
       googleUnavailable: "Google sign-in is not available.",
+      providerUnavailable: "Sign-in with {provider} is not available.",
     },
     signup: {
       title: "Create an account",
@@ -218,6 +220,8 @@ export default {
     },
 
     callback: {
+      signinFailed:
+        "Sign-in with this provider failed. Please try again.",
       payloadFailed: "OAuth payload validation handshake failed.",
       missingCode:
         "Authorization execution code is missing from response parameters.",
