@@ -303,3 +303,35 @@ class TestComposeLoaderToleratesMergeTags:
             "name: !reset value", Loader=_ComposeLoader
         )
         assert doc == {"name": "value"}
+
+
+# ── media engine: media-service-m8 refuses MySQL ──────────────────────────────
+# Its unique (storage_bucket, object_key) keys exceed MySQL's 3072-byte index
+# limit, and an unset SELECTED_DB is the refused upstream default (Mysql), so
+# every media env template must name Postgres or Mariadb (media-service-m8
+# README, "Database engines").
+
+_COMPOSE_ROOT = Path(__file__).parent.parent
+_MEDIA_ENV_TEMPLATES = sorted(_COMPOSE_ROOT.glob("*/media.env*.example"))
+
+
+class TestMediaEnvNamesASupportedEngine:
+    @pytest.mark.parametrize(
+        "template", _MEDIA_ENV_TEMPLATES, ids=lambda p: f"{p.parent.name}/{p.name}"
+    )
+    def test_selected_db_is_postgres_or_mariadb(self, template):
+        values = [
+            line.split("=", 1)[1].split("#", 1)[0].strip()
+            for line in template.read_text().splitlines()
+            if line.startswith("SELECTED_DB=")
+        ]
+        assert values in (["Postgres"], ["Mariadb"]), (template, values)
+
+    def test_every_stack_running_media_service_has_a_checked_template(self):
+        stacks = {
+            compose.parent
+            for compose in _COMPOSE_ROOT.glob("*/docker-compose.yml")
+            if "media_service:" in compose.read_text()
+        }
+        assert stacks
+        assert stacks <= {template.parent for template in _MEDIA_ENV_TEMPLATES}

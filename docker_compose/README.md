@@ -258,6 +258,19 @@ Upgrading a stack whose media database an older image created is covered in
 `media-service-m8`'s `docker_compose/hardened_media_m8/DATA_MIGRATION_RUNBOOK.md`
 §10.
 
+**Media database engine.** Every `media.env` must set `SELECTED_DB=Postgres`,
+as the templates do (`Mariadb` is the only other supported value).
+`media-service-m8` refuses `Mysql`: its `UNIQUE (storage_bucket, object_key)`
+keys exceed MySQL's 3072-byte index limit. An unset `SELECTED_DB` falls back to
+the upstream default, `Mysql`, and is refused too. To check a real env file
+without printing it:
+
+```sh
+grep -qE '^SELECTED_DB=(Postgres|Mariadb)[[:space:]]*$' media.env && echo ok
+```
+
+`compose_policy_tests/test_compose_production_overlay.py` locks the templates.
+
 ---
 
 ## Ports (same for all stacks)
