@@ -319,11 +319,13 @@ docker compose -f docker-compose.yml -f docker-compose.production.yml \
   run --rm media_service alembic -c /opt/media_service/alembic.ini upgrade pkg@head
 ```
 
-Moving this stack's media pin to that release: the first start keeps the
-committed `shared_migrations/m8_app/versions/876b274766df_initial_m8_migration.py`
-root, which `media/versions/` must still hold, and upgrades the 4-table schema
-to the full one. Back up the media database first. See `media-service-m8`'s
-`DATA_MIGRATION_RUNBOOK.md` §10.
+`media_service` no longer mounts `./shared_migrations` (media-service-m8
+`T36b`): the release carrying it ships a stub for the committed
+`876b274766df` `m8_app` root, so the first start resolves the database's row
+from the image alone and upgrades the 4-table schema to the full one. The
+pinned 3.0.6 needs that mount, so **move this stack's media pin to that
+release before deploying it**. Back up the media database first. See
+`media-service-m8`'s `DATA_MIGRATION_RUNBOOK.md` §10.
 
 The overlay contract is locked by
 `docker_compose/compose_policy_tests/test_compose_production_overlay.py`.

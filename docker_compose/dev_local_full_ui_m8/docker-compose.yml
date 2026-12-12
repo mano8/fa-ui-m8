@@ -36,9 +36,10 @@ services:
   # app containers all run as the non-root `appuser` (uid/gid 1000) and each
   # autogenerates its initial revision into /opt/shared_migrations/<service>/versions
   # (auth_user for the issuer, m8_app for the fastapi_full consumer, one subdir per
-  # consumer microservice). media-service-m8 from its packaged-migration release
-  # (T36) generates nothing: it applies its own `pkg` chain and only reads a legacy
-  # root left in media/versions. Creating that subdir fails with EACCES while the root is
+  # consumer microservice). media_service no longer mounts it (media-service-m8
+  # T36b): its image ships every revision it resolves, and Alembic imports every
+  # .py file of a version location, so a directory other containers can write
+  # must never be one of media's. Creating a subdir fails with EACCES while the root is
   # root-owned. Handing the shared root to uid 1000 lets every m8 service create and
   # write its own migration subdir. Runs to completion before any service starts.
   migrations-init:
@@ -760,7 +761,6 @@ services:
     volumes:
       - ../../../media-service-m8/media_service:/opt/media_service
       - ./media.env:/opt/media_service/.env:ro
-      - ./shared_migrations:/opt/shared_migrations
     depends_on:
       m8_db:
         condition: service_healthy

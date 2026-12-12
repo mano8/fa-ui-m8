@@ -131,7 +131,6 @@ services:
       - ./media.env.production
     volumes: !override
       - ./media.env.production:/opt/media_service/.env:ro
-      - ./shared_migrations:/opt/shared_migrations
 
   # Static UI: same image build as the dev base, but the PUBLIC_SITE_URL
   # build arg is pointed at the real production FQDN (set PUBLIC_SITE_URL in
