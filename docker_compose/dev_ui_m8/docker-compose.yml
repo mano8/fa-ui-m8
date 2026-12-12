@@ -658,7 +658,6 @@ services:
       - ./media.env
     volumes:
       - ./media.env:/opt/media_service/.env:ro
-      - ./shared_migrations:/opt/shared_migrations
     depends_on:
       m8_db:
         condition: service_healthy
