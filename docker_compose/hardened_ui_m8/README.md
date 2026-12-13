@@ -313,7 +313,17 @@ a one-shot run **before** starting the app instead:
 ```sh
 docker compose -f docker-compose.yml -f docker-compose.production.yml \
   run --rm auth_user_service alembic upgrade head
+# media-service-m8 from its packaged-migration release (T36) on; the pinned
+# 3.0.6 takes `alembic upgrade head` like auth:
+docker compose -f docker-compose.yml -f docker-compose.production.yml \
+  run --rm media_service alembic -c /opt/media_service/alembic.ini upgrade pkg@head
 ```
+
+Moving this stack's media pin to that release: the first start keeps the
+committed `shared_migrations/m8_app/versions/876b274766df_initial_m8_migration.py`
+root, which `media/versions/` must still hold, and upgrades the 4-table schema
+to the full one. Back up the media database first. See `media-service-m8`'s
+`DATA_MIGRATION_RUNBOOK.md` §10.
 
 The overlay contract is locked by
 `docker_compose/compose_policy_tests/test_compose_production_overlay.py`.
