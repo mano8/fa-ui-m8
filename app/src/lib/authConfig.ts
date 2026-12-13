@@ -87,14 +87,25 @@ export function isValidOAuthRedirectOverride(
   }
 }
 
-export function isGoogleLoginAvailable(locale: string, env: EnvLike = import.meta.env): boolean {
-  if (env['PUBLIC_AUTH_GOOGLE_ENABLED'] === 'false') {
-    return false;
-  }
+/**
+ * Whether any OAuth sign-in can start from this page: the redirect target is
+ * the same-origin callback, or an override the redirect policy accepts.
+ * Provider-neutral; which providers are offered comes from the issuer's
+ * `/meta` (see `oauthProviders.ts`).
+ */
+export function isOAuthLoginAvailable(locale: string, env: EnvLike = import.meta.env): boolean {
   const override = env['PUBLIC_AUTH_OAUTH_REDIRECT'];
   if (override) {
     return isValidOAuthRedirectOverride(override, getOAuthRedirectPrefixes(env));
   }
   // Same-origin generated callback is always acceptable.
   return true;
+}
+
+/** Google sign-in: OAuth is available and `PUBLIC_AUTH_GOOGLE_ENABLED` is not `false`. */
+export function isGoogleLoginAvailable(locale: string, env: EnvLike = import.meta.env): boolean {
+  if (env['PUBLIC_AUTH_GOOGLE_ENABLED'] === 'false') {
+    return false;
+  }
+  return isOAuthLoginAvailable(locale, env);
 }

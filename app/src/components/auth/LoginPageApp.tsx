@@ -45,11 +45,13 @@ function LoginShield({ locale }: { locale: Locale }) {
         usernamePlaceholder={t.auth.login.usernamePlaceholder}
         passwordLabel={t.auth.login.password}
         signInButtonText={t.auth.login.submit}
-          signinWithGoogleButtonText={t.auth.login.google}
-          signinLabel={t.auth.login.signingIn}
-          orText={t.auth.login.or}
-          googleUnavailableText={t.auth.login.googleUnavailable}
-        />
+        signinWithGoogleButtonText={t.auth.login.google}
+        continueWithText={t.auth.login.continueWith}
+        providerUnavailableText={t.auth.login.providerUnavailable}
+        signinLabel={t.auth.login.signingIn}
+        orText={t.auth.login.or}
+        googleUnavailableText={t.auth.login.googleUnavailable}
+      />
     </div>
   );
 }

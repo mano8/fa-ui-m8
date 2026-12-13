@@ -10,6 +10,7 @@ export default getViteConfig({
       reporter: ['text', 'json-summary', 'lcov'],
       include: [
         'src/lib/authConfig.ts',
+        'src/lib/oauthProviders.ts',
         'src/lib/csp.ts',
         'src/lib/localeRedirect.ts',
       ],
