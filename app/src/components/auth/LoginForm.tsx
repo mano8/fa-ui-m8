@@ -44,28 +44,53 @@ function GoogleIcon() {
   );
 }
 
-export function LoginForm({
-  continueWithText = "Continue with {provider}",
-  providerUnavailableText = "Sign-in with {provider} is not available.",
-  ...props
-}: LoginFormProps = {}) {
-  const { start } = useOAuthLogin();
-  const [failedProvider, setFailedProvider] = useState<string | null>(null);
-  const locale = typeof window === "undefined" ? "en" : localeFromPath(window.location.pathname);
-  const providers = useOAuthProviders(locale);
-  const googleEnabled = providers.includes("google");
-  // Google keeps the shared form's own button; every other provider the
-  // issuer enables gets one below it, in the same style.
-  const otherProviders = providers.filter((id) => id !== "google");
+const loginFormClassNames: SharedLoginFormProps["classNames"] = {
+  root: "not-content group/card flex w-full max-w-md flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
+  header: "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
+  title: "text-center font-heading text-2xl leading-snug font-medium",
+  description: "text-center text-sm text-muted-foreground",
+  content: "space-y-4 px-(--card-spacing)",
+  error: "rounded-md bg-destructive/10 p-3 text-sm font-medium text-destructive",
+  field: "space-y-1",
+  label: "flex items-center gap-2 pb-2 text-sm leading-none font-medium select-none",
+  input: inputClassName,
+  fieldError: "text-xs text-destructive",
+  footer: "flex flex-col items-center gap-3 rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
+  submitButton: buttonVariants({ className: "w-full" }),
+  divider: "relative my-2 w-full text-center text-xs after:absolute after:left-0 after:top-1/2 after:-z-10 after:h-[1px] after:w-full after:bg-border",
+  dividerText: "bg-background px-2 text-muted-foreground uppercase",
+  googleButton: buttonVariants({ variant: "outline", className: "w-full" }),
+  googleIcon: "mr-2 inline-flex",
+  after: "flex flex-col items-center gap-3 px-(--card-spacing)",
+};
 
-  const after = otherProviders.length ? (
+type OtherProviderButtonsProps = {
+  providers: string[];
+  showDivider: boolean;
+  orText: string;
+  continueWithText: string;
+  providerUnavailableText: string;
+  start: (provider: string) => Promise<unknown>;
+};
+
+/** One button per non-Google provider, in the shared form's button style. */
+function OtherProviderButtons({
+  providers,
+  showDivider,
+  orText,
+  continueWithText,
+  providerUnavailableText,
+  start,
+}: OtherProviderButtonsProps) {
+  const [failedProvider, setFailedProvider] = useState<string | null>(null);
+  return (
     <>
-      {googleEnabled ? null : (
+      {showDivider ? (
         <div className="relative my-2 w-full text-center text-xs after:absolute after:left-0 after:top-1/2 after:-z-10 after:h-[1px] after:w-full after:bg-border">
-          <span className="bg-background px-2 text-muted-foreground uppercase">{props.orText ?? "or"}</span>
+          <span className="bg-background px-2 text-muted-foreground uppercase">{orText}</span>
         </div>
-      )}
-      {otherProviders.map((id) => (
+      ) : null}
+      {providers.map((id) => (
         <button
           key={id}
           type="button"
@@ -85,7 +110,21 @@ export function LoginForm({
         </p>
       ) : null}
     </>
-  ) : undefined;
+  );
+}
+
+export function LoginForm({
+  continueWithText = "Continue with {provider}",
+  providerUnavailableText = "Sign-in with {provider} is not available.",
+  ...props
+}: LoginFormProps = {}) {
+  const { start } = useOAuthLogin();
+  const locale = typeof window === "undefined" ? "en" : localeFromPath(window.location.pathname);
+  const providers = useOAuthProviders(locale);
+  const googleEnabled = providers.includes("google");
+  // Google keeps the shared form's own button; every other provider the
+  // issuer enables gets one below it, in the same style.
+  const otherProviders = providers.filter((id) => id !== "google");
 
   return (
     <SharedLoginForm
@@ -93,26 +132,19 @@ export function LoginForm({
       googleEnabled={googleEnabled}
       googleIcon={<GoogleIcon />}
       onGoogleLogin={() => start("google")}
-      after={after}
-      classNames={{
-        root: "not-content group/card flex w-full max-w-md flex-col gap-(--card-spacing) overflow-hidden rounded-xl bg-card py-(--card-spacing) text-sm text-card-foreground ring-1 ring-foreground/10 [--card-spacing:--spacing(4)] has-data-[slot=card-footer]:pb-0 has-[>img:first-child]:pt-0 *:[img:first-child]:rounded-t-xl *:[img:last-child]:rounded-b-xl",
-        header: "group/card-header @container/card-header grid auto-rows-min items-start gap-1 rounded-t-xl px-(--card-spacing) has-data-[slot=card-action]:grid-cols-[1fr_auto] has-data-[slot=card-description]:grid-rows-[auto_auto] [.border-b]:pb-(--card-spacing)",
-        title: "text-center font-heading text-2xl leading-snug font-medium",
-        description: "text-center text-sm text-muted-foreground",
-        content: "space-y-4 px-(--card-spacing)",
-        error: "rounded-md bg-destructive/10 p-3 text-sm font-medium text-destructive",
-        field: "space-y-1",
-        label: "flex items-center gap-2 pb-2 text-sm leading-none font-medium select-none",
-        input: inputClassName,
-        fieldError: "text-xs text-destructive",
-        footer: "flex flex-col items-center gap-3 rounded-b-xl border-t bg-muted/50 p-(--card-spacing)",
-        submitButton: buttonVariants({ className: "w-full" }),
-        divider: "relative my-2 w-full text-center text-xs after:absolute after:left-0 after:top-1/2 after:-z-10 after:h-[1px] after:w-full after:bg-border",
-        dividerText: "bg-background px-2 text-muted-foreground uppercase",
-        googleButton: buttonVariants({ variant: "outline", className: "w-full" }),
-        googleIcon: "mr-2 inline-flex",
-        after: "flex flex-col items-center gap-3 px-(--card-spacing)",
-      }}
+      after={
+        otherProviders.length ? (
+          <OtherProviderButtons
+            providers={otherProviders}
+            showDivider={!googleEnabled}
+            orText={props.orText ?? "or"}
+            continueWithText={continueWithText}
+            providerUnavailableText={providerUnavailableText}
+            start={start}
+          />
+        ) : undefined
+      }
+      classNames={loginFormClassNames}
     />
   );
 }
