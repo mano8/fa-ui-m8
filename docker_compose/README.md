@@ -247,8 +247,10 @@ packaged migration chain** (`T36`,
     commit, which `docker_start.sh` copies into place.
 
   That file is kept only so the database's `alembic_version_media` row still
-  resolves, and it is never run again. Do not delete it from a stack whose
-  database names it. After a `--reset-db`, a leftover media file is harmless.
+  resolves. Its `upgrade()` is never called again, but Alembic imports the file
+  at every start, so whatever can write to `shared_migrations/` can run code in
+  `media_service`. Do not delete it from a stack whose database names it.
+  After a `--reset-db`, a leftover media file is never applied.
 - **The pinned `tepochtli/media-service-m8:3.0.6`** still autogenerates, as
   described above.
 - **`dev_local_full_ui_m8`** builds `media-service-m8` from the sibling
