@@ -298,7 +298,9 @@ services directly. For the more closed **Case A** (UI/gateway-only), delete the
 `media-public-router` from `production_dynamic_conf.yml` so the media service is
 reachable only on the Docker network. Either way the **security contract** path
 exclusions stay: `/user/health`, `/user/metrics`, `/user/private`,
-`/media/health` and `/media/metrics` are never publicly routable.
+`/media/metrics` and `/media/v1/internal` are never publicly routable.
+`/media/health` is public by design (item 9.4 Design B): without
+`HEALTH_DETAIL_CREDENTIAL` it only ever returns `{"status": "ok"}`.
 
 **Socketless by design.** The production path inherits the file-provider-only
 Traefik config from the base (see the socketless note above): it never mounts
