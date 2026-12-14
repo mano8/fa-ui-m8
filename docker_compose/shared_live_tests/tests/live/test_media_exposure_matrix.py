@@ -24,9 +24,12 @@ Topology (``EXPOSURE_TOPOLOGY={case_a|case_b}``, default ``case_b``):
 
 **Public denied in BOTH topologies** (the security contract): ``/media/metrics``
 and the deep ``/media/health/`` body are route-excluded at the proxy (404), and
-``/media/internal/*`` is app-gated (``MEDIA_INTERNAL_SERVICE_TOKEN``) so it never
-succeeds publicly. The whole module is marked ``live`` so the package plugin
-auto-skips it when the stack is unreachable.
+so are the worker callbacks under ``/media/v1/internal/*`` (item 11.1, red-team
+R2): a public request is rejected at the proxy (404) before the app-layer
+``MEDIA_INTERNAL_SERVICE_TOKEN`` gate is ever reached. The package's
+``TestMediaInternalExposure`` (via ``test_full_security.py``) covers the same
+prefix with no, wrong and configured bearers. The whole module is marked
+``live`` so the package plugin auto-skips it when the stack is unreachable.
 """
 
 from __future__ import annotations
@@ -60,9 +63,11 @@ _CASE_A_PUBLIC_DENIED: list[str] = [
     f"{MEDIA_PREFIX}/meta",
     f"{MEDIA_PREFIX}/",
 ]
-# App-gated internal route: publicly routed by the media-public-router (only
-# /health and /metrics are proxy-excluded) but rejected at the app layer.
-_INTERNAL_ROUTE = f"{MEDIA_PREFIX}/internal/v1/health"
+# A real worker callback (media mounts ``internal.router`` with
+# ``prefix="/internal"`` under ``prefix="/v1"``). media-public-router excludes
+# ``/media/v1/internal``, so the public edge must answer 404 at the proxy.
+_NIL_UUID = "00000000-0000-0000-0000-000000000000"
+_INTERNAL_ROUTE = f"{MEDIA_PREFIX}/v1/internal/variant-jobs/{_NIL_UUID}"
 
 # Keys that only appear in the *detailed* health body (1.4 token-gated detail).
 # "minio" is the retired key name — kept so a leak under the old name is
@@ -151,16 +156,30 @@ class TestMediaPublicDeniedHealthDetail:
 
 
 class TestMediaPublicDeniedInternal:
-    """``/media/internal`` is app-gated — never succeeds publicly."""
+    """``/media/v1/internal`` is proxy-excluded — 404 on the public entryPoint."""
 
-    def test_internal_route_not_public(self) -> None:
-        r = _public_get(_INTERNAL_ROUTE)
-        if r is None:
+    @pytest.mark.parametrize(
+        "headers",
+        [{}, {"Authorization": "Bearer wrong_totally"}],
+        ids=["no-bearer", "wrong-bearer"],
+    )
+    def test_internal_route_not_public(self, headers: dict[str, str]) -> None:
+        try:
+            r = requests.patch(
+                _public_url(_INTERNAL_ROUTE),
+                json={},
+                headers=headers,
+                timeout=TIMEOUT,
+                verify=get_config().public_tls_verify,
+            )
+        except requests.exceptions.SSLError:
             return
-        assert r.status_code in (401, 403, 404), (
-            f"[EXPOSURE] /{_INTERNAL_ROUTE} is reachable from the public internet "
-            f"(status {r.status_code}). Internal media routes must require "
-            "MEDIA_INTERNAL_SERVICE_TOKEN at the app layer."
+        # A 401/403 means the request reached the app: the proxy exclusion is gone.
+        assert r.status_code == 404, (
+            f"[EXPOSURE] PATCH /{_INTERNAL_ROUTE} is publicly routed (status "
+            f"{r.status_code}, expected a proxy-layer 404). Add "
+            "PathPrefix(`/media/v1/internal`) to the exclusion list in "
+            "media-public-router (dynamic_conf.yml) and restart Traefik."
         )
 
 
@@ -210,7 +229,8 @@ class TestMediaInternalEntrypoint:
     def test_internal_route_rejected_without_token(self) -> None:
         base = _internal_media_base()
         r = requests.post(
-            f"{base}/internal/v1/objects/{uuid.uuid4().hex}/probe",
+            f"{base}/v1/internal/objects/{uuid.uuid4()}/scan-result",
+            json={},
             timeout=TIMEOUT,
         )
         assert r.status_code in (401, 403, 404), (

@@ -241,7 +241,7 @@ class TestProductionTraefik:
         rule = self._routers()["media-public-router"]["rule"]
         assert "media.example.com" in rule
         assert "Host(`localhost`)" not in rule
-        for path in ("/media/health", "/media/metrics"):
+        for path in ("/media/health", "/media/metrics", "/media/v1/internal"):
             assert path in rule
 
     def test_tls_floor_is_raised_to_13(self):
@@ -335,3 +335,18 @@ class TestMediaEnvNamesASupportedEngine:
         }
         assert stacks
         assert stacks <= {template.parent for template in _MEDIA_ENV_TEMPLATES}
+
+
+# ── media worker callbacks are never publicly routed (item 11.1, red-team R2) ──
+
+_TRAEFIK_CONFS = sorted(Path(__file__).parent.parent.glob("*/traefik/*dynamic_conf.yml"))
+
+
+@pytest.mark.parametrize(
+    "conf", _TRAEFIK_CONFS, ids=lambda p: f"{p.parent.parent.name}/{p.name}"
+)
+def test_media_public_router_excludes_internal_callbacks(conf: Path) -> None:
+    routers = yaml.safe_load(conf.read_text())["http"]["routers"]
+    rule = routers["media-public-router"]["rule"]
+    excluded = rule.split("!(", 1)[1] if "!(" in rule else ""
+    assert "PathPrefix(`/media/v1/internal`)" in excluded, rule
