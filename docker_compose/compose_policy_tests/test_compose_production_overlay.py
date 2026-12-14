@@ -241,8 +241,10 @@ class TestProductionTraefik:
         rule = self._routers()["media-public-router"]["rule"]
         assert "media.example.com" in rule
         assert "Host(`localhost`)" not in rule
-        for path in ("/media/health", "/media/metrics", "/media/v1/internal"):
+        for path in ("/media/metrics", "/media/v1/internal"):
             assert path in rule
+        # /media/health is public (item 9.4 Design B): the ungated body is constant.
+        assert "/media/health" not in rule
 
     def test_tls_floor_is_raised_to_13(self):
         conf = yaml.safe_load(PROD_TRAEFIK.read_text())

@@ -23,13 +23,15 @@ Topology (``EXPOSURE_TOPOLOGY={case_a|case_b}``, default ``case_b``):
   reachable only via the gateway; then **no ``/media`` route is public on its own**.
 
 **Public denied in BOTH topologies** (the security contract): ``/media/metrics``
-and the deep ``/media/health/`` body are route-excluded at the proxy (404), and
-so are the worker callbacks under ``/media/v1/internal/*`` (item 11.1, red-team
+is route-excluded at the proxy (404), and so are the worker callbacks under ``/media/v1/internal/*`` (item 11.1, red-team
 R2): a public request is rejected at the proxy (404) before the app-layer
 ``MEDIA_INTERNAL_SERVICE_TOKEN`` gate is ever reached. The package's
 ``TestMediaInternalExposure`` (via ``test_full_security.py``) covers the same
 prefix with no, wrong and configured bearers. The whole module is marked
 ``live`` so the package plugin auto-skips it when the stack is unreachable.
+
+``/media/health/`` is publicly routed (item 9.4 Design B, as in media-service-m8):
+an ungated caller must only ever receive the constant ``{"status": "ok"}``.
 """
 
 from __future__ import annotations
@@ -137,21 +139,26 @@ class TestMediaPublicDeniedMetrics:
 
 
 class TestMediaPublicDeniedHealthDetail:
-    """Deep ``/media/health/`` is proxy-excluded; the detail body never leaks."""
+    """``/media/health/`` is public, but an ungated caller gets only the constant body."""
 
     def test_health_detail_not_public(self) -> None:
         r = _public_get(f"{MEDIA_PREFIX}/health/")
         if r is None:
             return
         if r.status_code == 404:
-            return  # route-excluded at the proxy — detail unreachable either way
-        assert r.status_code == 200, (
-            f"[EXPOSURE] /media/health/ returned unexpected status {r.status_code}."
-        )
-        leaked = _HEALTH_DETAIL_KEYS & set(r.json())
+            return  # Case A or a proxy exclusion — detail unreachable either way
+        body = r.json()
+        leaked = _HEALTH_DETAIL_KEYS & set(body)
         assert not leaked, (
             f"[EXPOSURE] /media/health/ leaked infrastructure detail publicly: "
             f"{sorted(leaked)}. The detail body must be token-gated (1.4)."
+        )
+        # fastapi-m8 >= 3.2 (item 9.4 Design B): the ungated body is constant;
+        # 503 {"status": "initializing", "ready": false} only during startup.
+        assert body in ({"status": "ok"}, {"status": "initializing", "ready": False}), (
+            f"[EXPOSURE] /media/health/ returned a non-constant public body "
+            f"(status {r.status_code}): {sorted(body)}. The detail body (checks, "
+            "versions) must require HEALTH_DETAIL_CREDENTIAL."
         )
 
 

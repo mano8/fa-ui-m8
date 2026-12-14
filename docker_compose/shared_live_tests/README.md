@@ -97,8 +97,9 @@ docker_compose/shared_live_tests/
 item 5.2 live exposure matrix**. The reusable package suites
 (`Private/Metrics/HealthAPISuite`, wired in via `test_full_security.py`) cover
 the `/user` issuer surface; this local test adds the downstream
-`media-service-m8` (`/media`) surface — `/media/metrics` and deep
-`/media/health/` proxy-excluded (404), `/media/internal/*` app-gated — and is
+`media-service-m8` (`/media`) surface — `/media/metrics` and
+`/media/v1/internal/*` proxy-excluded (404), `/media/health/` public but
+constant (`{"status": "ok"}`, item 9.4 Design B) — and is
 parameterized by deployment topology with `EXPOSURE_TOPOLOGY={case_a|case_b}`
 (default `case_b`, the shipped hardened stack where `/media` is public).
 
