@@ -202,7 +202,7 @@ The example defaults are defined in `tests/live/conftest.py` and can be overridd
 | `LIVE_TEST_REFRESH_SECRET_KEY` | real `REFRESH_SECRET_KEY`, or unset |
 | `LIVE_TEST_FAIL_FAST_PREFLIGHT` | `true` |
 | `LIVE_TEST_FORBID_BOOTSTRAP_SUPERUSER` | `true` |
-| `LIVE_TEST_PROTECTED_ENDPOINTS` | `{"media":["/category/","/dashboard/users/activity/","/v1/objects","/v1/presets","/v1/admin/storage/stats","/v1/admin/uploads/stale","/v1/admin/subscriptions"]}` |
+| `LIVE_TEST_PROTECTED_ENDPOINTS` | `{"media":["/category/","/dashboard/users/activity/","/v1/presets","/v1/admin/storage/stats","/v1/admin/uploads/stale","/v1/admin/subscriptions"]}` |
 | `LIVE_TEST_CROSS_SERVICE_ENDPOINTS` | unset — Category I reuses the first protected endpoint per service |
 | `LIVE_TEST_REPO_ROOT` | `/workspace/fa-ui-m8/docker_compose/hardened_ui_m8` |
 | `LIVE_TEST_DEPLOYMENT_ROOT` | `/workspace/fa-ui-m8/docker_compose/hardened_ui_m8` |
