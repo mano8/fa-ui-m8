@@ -66,9 +66,11 @@ http:
 
     # Auth-User-Service: public routes on HTTPS.
     # PRODUCTION: docs are disabled via ENVIRONMENT=production — no CSP/docs conflict.
-    # SECURITY CONTRACT — the paths below are NEVER routed from the public internet:
-    #   /user/health   — internal readiness probe only
-    #   /user/metrics  — Prometheus scrape endpoint, internal only
+    # SECURITY CONTRACT (Design B, item 9.4):
+    #   /user/health   — PUBLIC shallow liveness. The ungated body is a constant
+    #                    {"status":"ok"}; the deep detail is gated at the app layer
+    #                    by HEALTH_DETAIL_CREDENTIAL (fail-closed), not by Traefik.
+    #   /user/metrics  — Prometheus scrape endpoint, internal only (NEVER public)
     #   /user/private  — inter-service API; the app also requires X-Internal-Token,
     #                    but Traefik must block it first so the route is invisible.
     auth-public-router:
@@ -76,8 +78,10 @@ http:
         - websecure
       # Pinned to the real FQDN — replace auth.example.com with your domain.
       # Deleting the `Host(...) && ` prefix matches any hostname/IP (not advised).
-      # The path exclusions are the SECURITY CONTRACT and MUST stay regardless.
-      rule: "Host(`auth.example.com`) && PathPrefix(`/user`) && !(PathPrefix(`/user/health`) || PathPrefix(`/user/metrics`) || PathPrefix(`/user/private`))"
+      # The path exclusions are the SECURITY CONTRACT and MUST stay regardless —
+      # /user/metrics + /user/private are never public on ANY host. /user/health is
+      # public-shallow (its deep detail stays app-gated, fail-closed).
+      rule: "Host(`auth.example.com`) && PathPrefix(`/user`) && !(PathPrefix(`/user/metrics`) || PathPrefix(`/user/private`))"
       service: auth-service
       middlewares:
         - security-headers-prod

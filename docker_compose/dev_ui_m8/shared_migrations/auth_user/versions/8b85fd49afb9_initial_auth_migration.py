@@ -1,8 +1,8 @@
 """Initial auth migration
 
-Revision ID: d294abf53a1b
+Revision ID: 8b85fd49afb9
 Revises: 
-Create Date: 2026-06-22 19:50:33.504376
+Create Date: 2026-06-29 07:55:53.229787
 
 """
 from typing import Sequence, Union
@@ -13,7 +13,7 @@ import sqlmodel
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'd294abf53a1b'
+revision: str = '8b85fd49afb9'
 down_revision: Union[str, None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None

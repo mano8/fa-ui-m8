@@ -380,6 +380,12 @@ docker compose down
 **`changethis` rejection on startup**: replace placeholder values in `.env`,
 `auth.env`, `media.env`, `prompt.env`, and `reparto.env`.
 
+**`storage` or `grafana` cannot write its data directory**: Docker creates a
+missing bind-mount source as `root:root`. The one-shot `storage-data-init` and
+`grafana-init` services hand `seaweedfs/data` to `1000:1000` and `grafana/data`
+to `472:0`, and `storage` and `grafana` wait for them, so no manual `chown` is
+needed. Check `docker compose logs storage-data-init grafana-init`.
+
 **Service exits at boot complaining about `EVENT_SIGNING_KEY` or
 `TOKEN_ISSUER`/`TOKEN_AUDIENCE`**: these are required under auth-sdk-m8. Set them
 identically across auth + every consumer, or set `EVENT_SIGNING_ENABLED=false` /

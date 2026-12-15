@@ -234,8 +234,10 @@ class TestProductionTraefik:
         rule = self._routers()["auth-public-router"]["rule"]
         assert "auth.example.com" in rule
         assert "Host(`localhost`)" not in rule
-        for path in ("/user/health", "/user/metrics", "/user/private"):
+        for path in ("/user/metrics", "/user/private"):
             assert path in rule
+        # /user/health is public (item 9.4 Design B): the ungated body is constant.
+        assert "/user/health" not in rule
 
     def test_media_router_uses_fqdn_and_keeps_security_contract(self):
         rule = self._routers()["media-public-router"]["rule"]

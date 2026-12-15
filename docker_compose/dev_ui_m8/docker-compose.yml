@@ -24,6 +24,64 @@ services:
         echo "    For trusted certs: mkcert -install, then bash init.sh --rotate-certs"
     restart: "no"
 
+  # One-shot SeaweedFS data-directory owner fix (#85), same pattern as
+  # grafana-init. `storage` runs as uid/gid 1000 with every capability dropped,
+  # so it cannot take ownership of a bind-mounted ./seaweedfs/data for itself.
+  # Docker creates a missing bind-mount source as root:root, so on a first `up`
+  # the master dies with "mkdir /data/m9333: permission denied" and every
+  # service that waits for a healthy storage never starts. Docker Desktop on
+  # macOS/Windows ignores bind-mount ownership, so this only bites on a Linux
+  # engine (including CI).
+  storage-data-init:
+    image: alpine:3.21.3
+    volumes:
+      - ./seaweedfs/data:/storage_data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        chown -R 1000:1000 /storage_data
+        chmod -R u+rwX /storage_data
+        echo "==> storage-data-init: /storage_data owned by seaweed (1000:1000)"
+    # Handing a directory to another uid inherently requires CAP_CHOWN, so this
+    # one-shot runs as root — but CAP_CHOWN (plus what it needs to read and
+    # re-run over an already-converted directory) is the *only* privilege it
+    # keeps: no network, read-only root filesystem, no privilege escalation,
+    # exactly one bind-mounted directory, and it exits before storage starts.
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER", "DAC_OVERRIDE"]
+    security_opt: ["no-new-privileges:true"]
+    network_mode: "none"
+    read_only: true
+    restart: "no"
+
+  # One-shot Grafana data-directory owner fix (#85).
+  # grafana/grafana declares USER 472:0, so its entrypoint never runs as root and
+  # cannot take ownership of a bind-mounted ./grafana/data for itself. Docker
+  # creates a missing bind-mount source as root:root, so Grafana aborts with
+  # "GF_PATHS_DATA='/var/lib/grafana' is not writable" and crash-loops.
+  # Prometheus needs no equivalent: its image runs as root and self-manages.
+  grafana-init:
+    image: alpine:3.21.3
+    volumes:
+      - ./grafana/data:/grafana_data
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        chown -R 472:0 /grafana_data
+        chmod -R u+rwX,g+rwX /grafana_data
+        echo "==> grafana-init: /grafana_data owned by grafana (472:0)"
+    # Same least-privilege posture as storage-data-init above.
+    cap_drop: ["ALL"]
+    cap_add: ["CHOWN", "FOWNER", "DAC_OVERRIDE"]
+    security_opt: ["no-new-privileges:true"]
+    network_mode: "none"
+    read_only: true
+    restart: "no"
+
   traefik:
     image: traefik:v3.7.5
     ports:
@@ -350,7 +408,7 @@ services:
   # capabilities dropped, read-only root filesystem. It runs as uid/gid 1000
   # (the image's own `seaweed` user), so ./seaweedfs/data must be writable by
   # uid 1000 (Docker Desktop mounts already are; on a Linux host:
-  # `chown -R 1000:1000 seaweedfs/data`).
+  # storage-data-init hands it to 1000:1000 before storage starts, #85).
   storage:
     image: chrislusf/seaweedfs:4.45
     user: "1000:1000"
@@ -395,6 +453,8 @@ services:
       - -s3.port.iceberg=0
       - -s3.port.lance=0
     depends_on:
+      storage-data-init:
+        condition: service_completed_successfully
       storage-config:
         condition: service_completed_successfully
       storage-tls-init:
@@ -508,7 +568,10 @@ services:
   grafana:
     image: grafana/grafana:13.1.0-25530058790
     depends_on:
-      - prometheus
+      grafana-init:
+        condition: service_completed_successfully
+      prometheus:
+        condition: service_started
     env_file:
       - ./grafana.env
     volumes:
