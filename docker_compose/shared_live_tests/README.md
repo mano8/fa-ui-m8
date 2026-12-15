@@ -64,7 +64,6 @@ The example includes:
   `LIVE_TEST_PROTECTED_ENDPOINTS` (all paths are relative to `/media`):
   - `/category/`
   - `/dashboard/users/activity/`
-  - `/v1/objects`
   - `/v1/presets`
   - `/v1/admin/storage/stats`
   - `/v1/admin/uploads/stale`
@@ -76,7 +75,8 @@ authenticated `GET` endpoints with no required path parameters are listed;
 resource-scoped routes (for example `/v1/objects/{object_id}` or
 `/v1/admin/quotas/{owner_user_id}`) and mutating routes (`uploads`, `variants`,
 `shares`) are not covered by the generic suite. Add them in your own subclass if
-you need them.
+you need them. `GET /v1/objects` is not listed: an anonymous list is public
+by design (media A16) and returns only `PUBLIC` objects.
 
 The hardened stack is RS256 and stateful, so pytest automatically skips suites that do not apply to that detected stack.
 

@@ -26,10 +26,11 @@ configure_from_env(
     protected_endpoints={
         # Authenticated GET endpoints (relative to the /media API prefix) with no
         # required path params. Env LIVE_TEST_PROTECTED_ENDPOINTS overrides this.
+        # GET /v1/objects is absent on purpose: an anonymous list is public by
+        # design (media A16) and returns only PUBLIC objects (#84).
         "media": [
             "/category/",
             "/dashboard/users/activity/",
-            "/v1/objects",
             "/v1/presets",
             "/v1/admin/storage/stats",
             "/v1/admin/uploads/stale",
