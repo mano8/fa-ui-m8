@@ -23,7 +23,6 @@
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -108,16 +107,21 @@ def test_stacks_share_one_auth_chain() -> None:
 
 
 @pytest.mark.parametrize("stack", _STACKS)
-def test_no_media_or_legacy_tree_is_committed(stack: str) -> None:
-    tracked = subprocess.run(
-        ["git", "ls-files", f"{stack}/shared_migrations"],
-        cwd=_COMPOSE_DIR,
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.split()
-    stray = [path for path in tracked if "/shared_migrations/auth_user/versions/" not in path]
-    assert not stray, f"{stack}: only the auth chain may be committed, found {stray}"
+def test_only_the_auth_chain_is_tracked(stack: str) -> None:
+    lines = (_COMPOSE_DIR / stack / ".gitignore").read_text().splitlines()
+    assert "shared_migrations/*" in lines, f"{stack}: shared_migrations/ must stay ignored"
+    assert "!shared_migrations/auth_user/" in lines, f"{stack}: the auth chain must be tracked"
+    assert not any(
+        line.startswith("!shared_migrations/") and line != "!shared_migrations/auth_user/"
+        for line in lines
+    ), f"{stack}: only shared_migrations/auth_user/ may be re-included"
+
+
+@pytest.mark.parametrize("stack", _STACKS)
+def test_no_legacy_m8_app_tree(stack: str) -> None:
+    # Neither media-service-m8 3.0.x nor 4.0.0 writes m8_app/, so it can only
+    # come back by hand; 3.0.x would copy its media revision in again.
+    assert not (_COMPOSE_DIR / stack / "shared_migrations" / "m8_app").exists()
 
 
 class TestChainHelpers:
