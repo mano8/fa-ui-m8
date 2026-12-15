@@ -268,6 +268,51 @@ entry rather than a per-release history.
   `app/package-lock.json` was regenerated with `npm install`, and its only
   changes are those five `@mano8` entries.
 
+### Fixed
+
+- **`dev_ui_m8` and `hardened_ui_m8` boot on a fresh database again**
+  ([#82](https://github.com/mano8/fa-ui-m8/issues/82)). Their
+  `shared_migrations/` held only the June initial revisions, so
+  `fa-auth-m8` 2.4.0 crash-looped on `auth_user.auth_generation` and
+  `media-service-m8` 3.0.6 answered 500 on `app_upload_session.category_ids`.
+  - `auth_user/versions/` now holds `fa-auth-m8` v2.4.0's released
+    `postgres_m8` chain (head `93244e0ecfbf`). `fa-auth-m8` 2.5.0 extends
+    the same chain.
+  - The stale `m8_app/versions/` revision is gone: 3.0.6 copied it into
+    `media/versions/` instead of autogenerating from its models. Nothing
+    media-side is committed any more.
+  - `compose_policy_tests/test_compose_migration_heads.py` fails when the
+    committed auth head does not match the pinned fa-auth tag, so a repin
+    cannot leave the tree behind.
+
+  A dev database created on the old revisions must be reset
+  (`bash init.sh --reset-db`).
+- **`/user/health` is routed publicly**
+  ([#83](https://github.com/mano8/fa-ui-m8/issues/83)), the auth twin of
+  `/media/health` in #81 (item 9.4 Design B). The ungated body of the
+  pinned `fa-auth-m8` 2.4.0 is the constant `{"status": "ok"}`, and the
+  detail stays gated by `HEALTH_DETAIL_CREDENTIAL`, failing closed.
+  `/user/metrics` and `/user/private` stay excluded in all three Traefik
+  configs. The production policy test, the SECURITY CONTRACT comments and
+  the hardened README follow. `security-tests-m8` F3-01 expects this.
+- **The live-test templates no longer list `/v1/objects` as protected**
+  ([#84](https://github.com/mano8/fa-ui-m8/issues/84)). An anonymous list
+  is public by design (media A16) and returns only `PUBLIC` objects, so
+  `test_no_token_rejected[media-/v1/objects]` was a false positive. The
+  other entries were rechecked against `media-service-m8` 3.0.6: each needs
+  a reader, writer or superuser token.
+- **`storage` and `grafana` start on a first `up` on Linux**
+  ([#85](https://github.com/mano8/fa-ui-m8/issues/85)). Docker created
+  `seaweedfs/data` and `grafana/data` as `root:root`, so SeaweedFS (uid
+  1000) and Grafana (uid 472) could not write them.
+  - The one-shot `storage-data-init` and `grafana-init` services hand the
+    directories to their owners first, with `CHOWN`, `FOWNER` and
+    `DAC_OVERRIDE` only, no network and a read-only root.
+  - Both are in `dev_ui_m8` and `hardened_ui_m8`. `dev_local_full_ui_m8`
+    gains `storage-data-init`.
+  - `grafana` now waits for its existing `grafana-init`, which it raced
+    before.
+
 ## [0.1.0] - 2026-07-12
 
 Initial version. Astro 7 + Starlight static-first front end for the M8

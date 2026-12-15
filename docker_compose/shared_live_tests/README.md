@@ -64,7 +64,6 @@ The example includes:
   `LIVE_TEST_PROTECTED_ENDPOINTS` (all paths are relative to `/media`):
   - `/category/`
   - `/dashboard/users/activity/`
-  - `/v1/objects`
   - `/v1/presets`
   - `/v1/admin/storage/stats`
   - `/v1/admin/uploads/stale`
@@ -76,7 +75,8 @@ authenticated `GET` endpoints with no required path parameters are listed;
 resource-scoped routes (for example `/v1/objects/{object_id}` or
 `/v1/admin/quotas/{owner_user_id}`) and mutating routes (`uploads`, `variants`,
 `shares`) are not covered by the generic suite. Add them in your own subclass if
-you need them.
+you need them. `GET /v1/objects` is not listed: an anonymous list is public
+by design (media A16) and returns only `PUBLIC` objects.
 
 The hardened stack is RS256 and stateful, so pytest automatically skips suites that do not apply to that detected stack.
 
@@ -202,7 +202,7 @@ The example defaults are defined in `tests/live/conftest.py` and can be overridd
 | `LIVE_TEST_REFRESH_SECRET_KEY` | real `REFRESH_SECRET_KEY`, or unset |
 | `LIVE_TEST_FAIL_FAST_PREFLIGHT` | `true` |
 | `LIVE_TEST_FORBID_BOOTSTRAP_SUPERUSER` | `true` |
-| `LIVE_TEST_PROTECTED_ENDPOINTS` | `{"media":["/category/","/dashboard/users/activity/","/v1/objects","/v1/presets","/v1/admin/storage/stats","/v1/admin/uploads/stale","/v1/admin/subscriptions"]}` |
+| `LIVE_TEST_PROTECTED_ENDPOINTS` | `{"media":["/category/","/dashboard/users/activity/","/v1/presets","/v1/admin/storage/stats","/v1/admin/uploads/stale","/v1/admin/subscriptions"]}` |
 | `LIVE_TEST_CROSS_SERVICE_ENDPOINTS` | unset — Category I reuses the first protected endpoint per service |
 | `LIVE_TEST_REPO_ROOT` | `/workspace/fa-ui-m8/docker_compose/hardened_ui_m8` |
 | `LIVE_TEST_DEPLOYMENT_ROOT` | `/workspace/fa-ui-m8/docker_compose/hardened_ui_m8` |

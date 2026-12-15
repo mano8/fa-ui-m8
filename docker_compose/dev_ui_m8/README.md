@@ -264,6 +264,19 @@ then creates the five buckets and pins CORS from `S3_CORS_ALLOW_ORIGIN`
 match `.env` `MEDIA_DB_USER` / `MEDIA_DB_PASSWORD`. If `db_data/` already exists,
 DB init will not rerun unless you reset it.
 
+**`storage` or `grafana` cannot write its data directory** (`mkdir /data/m9333:
+permission denied`, `GF_PATHS_DATA … is not writable`): Docker creates a missing
+bind-mount source as `root:root`. The one-shot `storage-data-init` and
+`grafana-init` services hand `seaweedfs/data` to `1000:1000` and `grafana/data`
+to `472:0` before those services start, so no manual `chown` is needed. Check
+`docker compose logs storage-data-init grafana-init`.
+
+**`auth_user_service` crash-loops on `UndefinedColumn` or `Can't locate
+revision`**: the database was migrated with an older `shared_migrations/auth_user`
+tree than the one committed for the pinned image. On a dev database, reset it
+with `bash init.sh --reset-db`; see the
+[shared migrations](../README.md#shared-migrations) section.
+
 **Prometheus media target is down**: check `media_service` logs and confirm
 `/media/metrics` is enabled with `METRICS_ENABLED=true`.
 
