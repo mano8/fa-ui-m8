@@ -42,7 +42,7 @@ prepare_plugin() {
 # Symlink a built local plugin into the app's node_modules under @mano8/.
 link_plugin() {
     local name="$1" dir="$2"
-    [ -f "$dir/package.json" ] || return
+    [ -f "$dir/package.json" ] || return 0   # not mounted: nothing to link (a bare `return` exits 1 under set -e)
     mkdir -p node_modules/@mano8
     rm -rf "node_modules/@mano8/$name"
     ln -s "$dir" "node_modules/@mano8/$name"
