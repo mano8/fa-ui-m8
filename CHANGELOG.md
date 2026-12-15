@@ -95,6 +95,17 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **`tepochtli/media-worker-m8` `1.0.3` → `1.0.7`** in `dev_ui_m8` and
+  `hardened_ui_m8`, and in `compose_policy_tests/test_compose_image_pins.py`.
+  - `1.0.4` and `1.0.5` carry the pushed-digest release pipeline and
+    `imgtools_m8` 2.2.0, which fixes PNG variants of 32-bit integer images
+    under Pillow 13.
+  - `1.0.6` reads `*_FILE` secrets (media-documents plan `T36g`).
+  - `1.0.7` keeps configuration values out of settings errors.
+
+  None of them changes a job payload, a task or an environment key, so the
+  stacks' `worker.env.example` templates are unchanged.
+
 - **`fa-auth-m8` 2.4.0 cascade: stacks, plugin floors, proxy trust and env
   templates.**
   - **Image pins.** `dev_ui_m8` and `hardened_ui_m8` (base and production)

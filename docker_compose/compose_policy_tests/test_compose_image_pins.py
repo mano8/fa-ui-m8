@@ -16,7 +16,7 @@ Previously :latest service images now carry explicit version pins (both stacks
 track the same fleet versions):
   tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.4.0
   tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.6
-  tepochtli/media-worker-m8  → tepochtli/media-worker-m8:1.0.3
+  tepochtli/media-worker-m8  → tepochtli/media-worker-m8:1.0.7
 """
 
 from __future__ import annotations
@@ -60,12 +60,16 @@ _PREVIOUSLY_LATEST = {
     # fastapi-m8 4.6.2 / auth-sdk-m8 3.2.3, 3.0.5 onto fastapi-m8 4.7.0 /
     # auth-sdk-m8 3.3.0, and 3.0.6 pins fa-auth-m8 2.4.0 in its own stacks
     # (the fa-auth-m8 2.4.0 cascade; its package moves only __version__).
+    # media-worker-m8 1.0.4 / 1.0.5 carry the pushed-digest release pipeline
+    # and imgtools_m8 2.2.0, 1.0.6 reads *_FILE secrets (media plan T36g), and
+    # 1.0.7 keeps configuration values out of settings errors; none changes
+    # a job payload, a task or an environment key.
     # All three tags were published and read back from Docker Hub
-    # (2026-12-07 for fa-auth-m8 2.4.0 and media-service-m8 3.0.6, 2026-12-03
-    # for media-worker-m8 1.0.3) before they were pinned here.
+    # (2026-12-07 for fa-auth-m8 2.4.0 and media-service-m8 3.0.6, 2026-12-15
+    # for media-worker-m8 1.0.7) before they were pinned here.
     "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.4.0",
     "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.6",
-    "tepochtli/media-worker-m8": "tepochtli/media-worker-m8:1.0.3",
+    "tepochtli/media-worker-m8": "tepochtli/media-worker-m8:1.0.7",
 }
 
 
