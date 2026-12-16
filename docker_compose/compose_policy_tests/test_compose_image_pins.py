@@ -14,8 +14,8 @@ Previously unpinned images and their required pins (both stacks):
 
 Previously :latest service images now carry explicit version pins (both stacks
 track the same fleet versions):
-  tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.4.0
-  tepochtli/media-service-m8 → tepochtli/media-service-m8:3.0.6
+  tepochtli/fa-auth-m8       → tepochtli/fa-auth-m8:2.5.1
+  tepochtli/media-service-m8 → tepochtli/media-service-m8:4.0.0
   tepochtli/media-worker-m8  → tepochtli/media-worker-m8:1.0.7
 """
 
@@ -39,7 +39,7 @@ _PREVIOUSLY_BARE = {
 }
 _PREVIOUSLY_LATEST = {
     # Tracks the pin the stacks actually carry: the JTI-status v2 issuer floor is
-    # fa-auth-m8 2.0.0, and the stacks are pinned to 2.4.0 - 2.1.0 shipped the
+    # fa-auth-m8 2.0.0, and the stacks are pinned to 2.5.1 - 2.1.0 shipped the
     # JWKS kid/key-binding fixes (audit J1-J4), 2.2.0 realigns the issuer onto
     # auth-sdk-m8 3.2.0 (the consumer half of J3), 2.2.1 makes the bundled
     # init-keys.sh verify the kid binding on a keys-exist rerun (W3.1),
@@ -47,8 +47,11 @@ _PREVIOUSLY_LATEST = {
     # clock (B23, B29, B30), 2.2.4 moves onto auth-sdk-m8 3.2.2 with the
     # shipped-lock CVE fixes, 2.2.5 moves onto auth-sdk-m8 3.2.3 /
     # fastapi-m8 4.6.2 with redis 8, 2.3.0 moves onto auth-sdk-m8 3.3.0
-    # (two-secret PRIVATE_API_CONSUMERS rotation overlap), and 2.4.0 is the
-    # account-security release (Wave 1 of the account-lifecycle plan).
+    # (two-secret PRIVATE_API_CONSUMERS rotation overlap), 2.4.0 is the
+    # account-security release (Wave 1 of the account-lifecycle plan), 2.5.0
+    # the OAuth release (S1FA, C4: provider-neutral sign-in and the
+    # 47ba271c0e92 migration), and 2.5.1 answers 422, not 500, to a password
+    # over 72 UTF-8 bytes (red-team R20).
     # media-service-m8 3.0.0 and media-worker-m8 1.0.0 (Wave 7 recut, was
     # 2.3.0/0.5.0) fold the object-storage backend migration's Waves 1-4
     # (T26-changelog-release) plus the Wave 7 legacy-shim removal and SDK
@@ -60,15 +63,18 @@ _PREVIOUSLY_LATEST = {
     # fastapi-m8 4.6.2 / auth-sdk-m8 3.2.3, 3.0.5 onto fastapi-m8 4.7.0 /
     # auth-sdk-m8 3.3.0, and 3.0.6 pins fa-auth-m8 2.4.0 in its own stacks
     # (the fa-auth-m8 2.4.0 cascade; its package moves only __version__).
+    # 4.0.0 is the packaged-migration major (T36, T36a, T36c, T36d): nothing is
+    # generated at boot, MEDIA_WEBHOOK_ALLOWED_INTERNAL_HOSTS entries are
+    # name:port, and an unset or Mysql SELECTED_DB stops start-up.
     # media-worker-m8 1.0.4 / 1.0.5 carry the pushed-digest release pipeline
     # and imgtools_m8 2.2.0, 1.0.6 reads *_FILE secrets (media plan T36g), and
     # 1.0.7 keeps configuration values out of settings errors; none changes
     # a job payload, a task or an environment key.
     # All three tags were published and read back from Docker Hub
-    # (2026-12-07 for fa-auth-m8 2.4.0 and media-service-m8 3.0.6, 2026-12-15
-    # for media-worker-m8 1.0.7) before they were pinned here.
-    "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.4.0",
-    "tepochtli/media-service-m8": "tepochtli/media-service-m8:3.0.6",
+    # (2026-12-15 for fa-auth-m8 2.5.1 and media-worker-m8 1.0.7, 2026-12-16
+    # for media-service-m8 4.0.0) before they were pinned here.
+    "tepochtli/fa-auth-m8": "tepochtli/fa-auth-m8:2.5.1",
+    "tepochtli/media-service-m8": "tepochtli/media-service-m8:4.0.0",
     "tepochtli/media-worker-m8": "tepochtli/media-worker-m8:1.0.7",
 }
 

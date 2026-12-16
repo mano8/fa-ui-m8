@@ -45,8 +45,8 @@ not exposed through that network.
 | Service | Image/build | Local access |
 | --- | --- | --- |
 | traefik | `traefik:v3.7.5` | `:8000`, `:4430`, `127.0.0.1:9000`, `127.0.0.1:8080` |
-| auth_user_service | `tepochtli/fa-auth-m8:2.4.0` | `/user` via Traefik |
-| media_service | local `../../media_service` build | `/media` via Traefik |
+| auth_user_service | `tepochtli/fa-auth-m8:2.5.1` | `/user` via Traefik |
+| media_service | `tepochtli/media-service-m8:4.0.0` | `/media` via Traefik |
 | m8_db | `postgres:18.4-alpine` | internal data network |
 | redis_cache | `redis:8.8.0-alpine` | auth Redis — internal data network |
 | media_redis_cache | `redis:8.8.0-alpine` | media Redis — internal data network |
