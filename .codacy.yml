@@ -58,3 +58,8 @@ exclude_paths:
   - "AGENTS.md"
   - "CLAUDE.md"
   - "REPOSITORY_CONTEXT.md"
+  # The committed auth chain is a byte-identical copy of fa-auth-m8's released
+  # postgres_m8 revisions for the pinned tag (test_compose_migration_heads.py),
+  # analysed in fa-auth-m8 itself. It cannot take local suppressions, so no
+  # engine (Bandit, Semgrep, ...) scans it here.
+  - "docker_compose/**/shared_migrations/**"
