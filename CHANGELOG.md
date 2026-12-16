@@ -270,6 +270,16 @@ entry rather than a per-release history.
 
 ### Fixed
 
+- **A refused OAuth sign-in shows the sign-in-failed message**
+  ([#92](https://github.com/mano8/fa-ui-m8/issues/92)). `fa-auth-m8`
+  returns a refusal to the callback page as `#auth_error=<code>`, but
+  `readOAuthCallback` read only `error` and `error_description`. The page
+  therefore showed "Authorization execution code is missing from response
+  parameters." instead of the translated `signinFailed` message. It now reads
+  `auth_error` first. The test sends the fragment the service sends, and a
+  provider's own `#error=` is still shown. Found by the live Google run on
+  `fa-auth-m8` 2.5.1.
+
 - **`dev_ui_m8` and `hardened_ui_m8` boot on a fresh database again**
   ([#82](https://github.com/mano8/fa-ui-m8/issues/82)). Their
   `shared_migrations/` held only the June initial revisions, so
