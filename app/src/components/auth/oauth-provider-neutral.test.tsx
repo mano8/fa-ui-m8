@@ -163,12 +163,21 @@ describe("callback page is provider-neutral", () => {
   it.each(["google_signin_failed", "oauth_signin_failed"])(
     "shows one neutral message for %s",
     async (code) => {
-      setLocation("/en/auth/callback", `#error=${code}`);
+      // The fragment fa-auth-m8 sends (`routes/oauth.py`): `#auth_error=<code>`.
+      setLocation("/en/auth/callback", `#auth_error=${code}`);
       render(<OAuthCallback locale="en" />);
       expect(
         await screen.findByText("Sign-in with this provider failed. Please try again."),
       ).toBeTruthy();
+      expect(screen.queryByText(/execution code is missing/)).toBeNull();
       expect(plugin.exchangeGoogleCode).not.toHaveBeenCalled();
     },
   );
+
+  it("still shows a provider's own error parameter", async () => {
+    setLocation("/en/auth/callback", "#error=access_denied");
+    render(<OAuthCallback locale="en" />);
+    expect(await screen.findByText("access_denied")).toBeTruthy();
+    expect(plugin.exchangeGoogleCode).not.toHaveBeenCalled();
+  });
 });

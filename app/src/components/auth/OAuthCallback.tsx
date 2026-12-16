@@ -12,7 +12,11 @@ export function readOAuthCallback(location: Location): {
 } {
   const query = new URLSearchParams(location.search);
   const fragment = new URLSearchParams(location.hash.replace(/^#/, ""));
+  // fa-auth-m8 hands a refused sign-in back as `#auth_error=<code>`
+  // (`google_signin_failed`, `oauth_signin_failed`). The other keys are a
+  // provider's own OAuth error parameters.
   const error =
+    fragment.get("auth_error") ??
     fragment.get("error_description") ??
     query.get("error_description") ??
     fragment.get("error") ??
