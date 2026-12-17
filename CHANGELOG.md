@@ -66,6 +66,18 @@ entry rather than a per-release history.
 
 ### Security
 
+- **`css-what` `7.0.0` → `8.1.0`** in the app, through an npm `overrides`
+  entry (`"css-what": "^8.1.0"`). It closes
+  [GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4),
+  [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942) and
+  [GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)
+  (moderate), which reached the lock through `astro` → `svgo` →
+  `css-select`. `svgo` `4.1.0`, its latest release, still asks for `^7.0.0`,
+  so only an override reaches the fix. `8.x` has the same ESM API and drops
+  only the CommonJS build, which neither consumer loads. The four plugins
+  carry the same override for their own trees; npm ignores a dependency's
+  `overrides`, so the app needs its own.
+
 - **The app lock clears every npm advisory.** `main`'s lock failed CI's
   `npm audit --audit-level=high` with 33 advisories (2 critical, 12 high),
   among them vite, ws and zod. `npm audit fix` (no `--force`) on top of the
@@ -125,6 +137,22 @@ entry rather than a per-release history.
     `media.env*.example`, `dev_local_full_ui_m8`'s included, now reads
     `["media_worker:8000"]`. An unset or `Mysql` `SELECTED_DB` stops
     start-up; the templates already set `Postgres`.
+
+- **The app runs the plugin releases that track these services** (execution
+  order `X14`, layer 4). `app/package.json` floors:
+  - `@mano8/astro-auth-m8` `^2.7.5` → `^2.8.0`, which tracks `fa-auth-m8`
+    `2.5.2` and isolates identities across sign-in, sign-out and other tabs
+    (`U0`), and sends a bearer on logout (astro-auth-m8#50);
+  - the optional `@mano8/astro-media-m8` `^2.3.5` → `^2.4.0`, whose gate
+    admits `media-service-m8` `4.0.0` (it refused it before);
+  - `@mano8/astro-prompt-m8` `^2.2.5` → `^2.2.6` (tested `prompt-engine-m8`
+    `2.2.6`);
+  - `@mano8/astro-reparto-m8` `^2.3.5` → `^2.3.6` (tested
+    `reparto-docente-m8` `2.2.7`).
+
+  Each is npm `latest` with provenance, its `gitHead` is its tag, and its
+  tarball's `integrity` matches the registry. The lock moves those four
+  packages and `css-what` (below).
 
 - **`tepochtli/media-worker-m8` `1.0.3` → `1.0.7`** in `dev_ui_m8` and
   `hardened_ui_m8`, and in `compose_policy_tests/test_compose_image_pins.py`.
