@@ -38,6 +38,7 @@ _STACKS = ("dev_ui_m8", "hardened_ui_m8")
 _AUTH_HEAD_BY_PIN = {
     "2.4.0": "93244e0ecfbf",
     "2.5.1": "47ba271c0e92",
+    "2.5.2": "47ba271c0e92",
 }
 
 _AUTH_IMAGE = re.compile(r"^\s*image:\s*tepochtli/fa-auth-m8:(\S+)", re.MULTILINE)

@@ -46,7 +46,7 @@ not exposed through that network.
 | Service | Image/build | Local access |
 | --- | --- | --- |
 | traefik | `traefik:v3.7.5` | `:8000`, `:4430`, `127.0.0.1:9000`, `127.0.0.1:8080` |
-| auth_user_service | `tepochtli/fa-auth-m8:2.5.1` | `/user` via Traefik |
+| auth_user_service | `tepochtli/fa-auth-m8:2.5.2` | `/user` via Traefik |
 | media_service | `tepochtli/media-service-m8:4.0.0` | `/media` via Traefik |
 | ui | local `../../` build (`docker/Dockerfile`) | `/` via Traefik, static build served by sirv-cli |
 | m8_db | `postgres:18.4-alpine` | internal data network |

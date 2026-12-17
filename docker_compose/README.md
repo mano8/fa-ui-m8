@@ -237,10 +237,10 @@ does, the models and the applied schema have drifted.
 
 **Auth is committed in `dev_ui_m8` and `hardened_ui_m8`.** Their
 `shared_migrations/auth_user/versions/` holds `fa-auth-m8`'s released
-`examples/docker_compose/postgres_m8` chain for the pinned tag (2.5.1: head
-`47ba271c0e92`). `fa-auth-m8` autogenerates only into an empty directory;
-otherwise it runs `alembic upgrade head` on what is mounted, so the tree must
-move with every repin. `compose_policy_tests/test_compose_migration_heads.py`
+`examples/docker_compose/postgres_m8` chain for the pinned tag (2.5.2: head
+`47ba271c0e92`, the same chain as 2.5.1). `fa-auth-m8` autogenerates only
+into an empty directory; otherwise it runs `alembic upgrade head` on what is
+mounted, so the tree must move with every repin. `compose_policy_tests/test_compose_migration_heads.py`
 fails until it does: copy the new tag's chain into both stacks and record its
 head there. A database created on the June initial revisions (`d294abf53a1b`,
 `6eed672ab24e`) does not resolve on this chain: reset it with
