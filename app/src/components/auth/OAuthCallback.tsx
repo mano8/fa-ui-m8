@@ -1,7 +1,7 @@
 // src/components/auth/OAuthCallback.tsx
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useOAuthLogin } from "../../hooks/auth/useOAuthLogin";
-import { isSigninFailureCode } from "../../lib/oauthProviders";
+import { loginErrorHash, type LoginErrorCode } from "../../lib/oauthProviders";
 import { AuthProvider } from "./AuthProvider";
 import { localePath } from "../../lib/locale";
 import { getTranslations, type Locale } from "../../content/i18n/app";
@@ -32,18 +32,24 @@ export function readOAuthCallback(location: Location): {
  * The callback page is the same for every provider: fa-auth-m8 hands back a
  * one-time `auth_code` (or an `error`) and the code already names the
  * provider, so nothing here depends on which one the user chose.
+ *
+ * It never shows an error itself. Every failure goes back to the login page
+ * (`#auth_error=<code>`, see `loginErrorHash`), which shows the message where
+ * the user can try again.
  */
 function CallbackHandler({ locale }: { locale: Locale }) {
   const { complete } = useOAuthLogin();
   const t = getTranslations(locale).auth.callback;
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    const backToLogin = (code: LoginErrorCode) =>
+      window.location.replace(localePath(locale, "/auth/login") + loginErrorHash(code));
     const { code, error: oauthError } = readOAuthCallback(window.location);
 
     if (oauthError) {
-      // `google_signin_failed`, `oauth_signin_failed`: one neutral message.
-      setError(isSigninFailureCode(oauthError) ? t.signinFailed : oauthError);
+      // The issuer's `<provider>_signin_failed` and a provider's own error
+      // (`access_denied`, …) alike: one neutral message, never their text.
+      backToLogin("signin_failed");
       return;
     }
 
@@ -53,23 +59,11 @@ function CallbackHandler({ locale }: { locale: Locale }) {
           // Relocate user to dashboard account home upon token verification.
           window.location.replace(localePath(locale, "/user/account"));
         })
-        .catch((err) => {
-          setError(err.message || t.payloadFailed);
-        });
+        .catch(() => backToLogin("exchange_failed"));
     } else {
-      setError(t.missingCode);
+      backToLogin("missing_code");
     }
-  }, [complete, locale, t.missingCode, t.payloadFailed, t.signinFailed]);
-
-  if (error) {
-    return (
-      <div className="max-w-md mx-auto my-12 p-4 border border-destructive bg-destructive/10 rounded-md text-destructive text-center">
-        <h3 className="font-bold">{t.failureTitle}</h3>
-        <p className="text-sm mt-1">{error}</p>
-        <a href={localePath(locale, "/auth/login")} className="mt-4 inline-block text-xs underline font-medium">{t.returnToLogin}</a>
-      </div>
-    );
-  }
+  }, [complete, locale]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[300px] gap-3">

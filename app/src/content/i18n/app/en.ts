@@ -222,11 +222,9 @@ export default {
     callback: {
       signinFailed:
         "Sign-in with this provider failed. Please try again.",
-      payloadFailed: "OAuth payload validation handshake failed.",
-      missingCode:
-        "Authorization execution code is missing from response parameters.",
+      payloadFailed: "Sign-in could not be completed. Please try again.",
+      missingCode: "The sign-in response was incomplete. Please try again.",
       failureTitle: "Authentication failure",
-      returnToLogin: "Return to security login screen",
       finalizing: "Finalizing secure cryptographic exchange profiles...",
     },
   },

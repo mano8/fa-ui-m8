@@ -56,6 +56,7 @@ vi.mock("./AuthProvider", () => ({
 
 import { LoginForm } from "./LoginForm";
 import { OAuthCallback } from "./OAuthCallback";
+import LoginPageApp from "./LoginPageApp";
 
 const assign = vi.fn();
 const replace = vi.fn();
@@ -161,23 +162,90 @@ describe("callback page is provider-neutral", () => {
   });
 
   it.each(["google_signin_failed", "oauth_signin_failed"])(
-    "shows one neutral message for %s",
+    "sends %s back to the login page as one neutral code",
     async (code) => {
       // The fragment fa-auth-m8 sends (`routes/oauth.py`): `#auth_error=<code>`.
       setLocation("/en/auth/callback", `#auth_error=${code}`);
       render(<OAuthCallback locale="en" />);
-      expect(
-        await screen.findByText("Sign-in with this provider failed. Please try again."),
-      ).toBeTruthy();
-      expect(screen.queryByText(/execution code is missing/)).toBeNull();
+      await waitFor(() =>
+        expect(replace).toHaveBeenCalledWith("/en/auth/login#auth_error=signin_failed"),
+      );
       expect(plugin.exchangeGoogleCode).not.toHaveBeenCalled();
     },
   );
 
-  it("still shows a provider's own error parameter", async () => {
-    setLocation("/en/auth/callback", "#error=access_denied");
-    render(<OAuthCallback locale="en" />);
-    expect(await screen.findByText("access_denied")).toBeTruthy();
+  it("never echoes a provider's own error text", async () => {
+    setLocation("/es/auth/callback", "#error=access_denied");
+    render(<OAuthCallback locale="es" />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/es/auth/login#auth_error=signin_failed"),
+    );
+    expect(screen.queryByText("access_denied")).toBeNull();
     expect(plugin.exchangeGoogleCode).not.toHaveBeenCalled();
+  });
+
+  it("sends a failed code exchange back to the login page", async () => {
+    setLocation("/fr/auth/callback", "#auth_code=abc");
+    plugin.takePkceVerifier.mockReturnValue("v");
+    plugin.exchangeGoogleCode.mockRejectedValue(new Error("schema mismatch"));
+    render(<OAuthCallback locale="fr" />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/fr/auth/login#auth_error=exchange_failed"),
+    );
+    expect(screen.queryByText("schema mismatch")).toBeNull();
+  });
+
+  it("sends a callback without a code back to the login page", async () => {
+    setLocation("/en/auth/callback");
+    render(<OAuthCallback locale="en" />);
+    await waitFor(() =>
+      expect(replace).toHaveBeenCalledWith("/en/auth/login#auth_error=missing_code"),
+    );
+  });
+});
+
+describe("login page shows a sign-in failure", () => {
+  it.each([
+    ["signin_failed", "Sign-in with this provider failed. Please try again."],
+    ["exchange_failed", "Sign-in could not be completed. Please try again."],
+    ["missing_code", "The sign-in response was incomplete. Please try again."],
+  ])("shows %s as a translated alert, once", async (code, message) => {
+    setLocation("/en/auth/login", `#auth_error=${code}`);
+    plugin.getServiceMeta.mockResolvedValue({ oauth_providers: ["google"] });
+    render(<LoginPageApp locale="en" />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Authentication failure");
+    expect(alert.textContent).toContain(message);
+    // The fragment is dropped, so a reload shows the form alone.
+    expect(window.location.hash).toBe("");
+    expect(window.location.pathname).toBe("/en/auth/login");
+  });
+
+  it("shows the Spanish message the callback used to show", async () => {
+    setLocation("/es/auth/login", "#auth_error=signin_failed");
+    plugin.getServiceMeta.mockResolvedValue({ oauth_providers: ["google"] });
+    render(<LoginPageApp locale="es" />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Error de autenticación");
+    expect(alert.textContent).toContain(
+      "El inicio de sesión con este proveedor ha fallado. Inténtalo de nuevo.",
+    );
+  });
+
+  it("reads an unknown code as a sign-in failure, never as text", async () => {
+    setLocation("/en/auth/login", "#auth_error=%3Cb%3Eowned%3C%2Fb%3E");
+    plugin.getServiceMeta.mockResolvedValue({ oauth_providers: ["google"] });
+    render(<LoginPageApp locale="en" />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("Sign-in with this provider failed.");
+    expect(alert.textContent).not.toContain("owned");
+  });
+
+  it("shows no alert without an error", async () => {
+    setLocation("/en/auth/login");
+    plugin.getServiceMeta.mockResolvedValue({ oauth_providers: ["google"] });
+    render(<LoginPageApp locale="en" />);
+    expect(await screen.findByText("Continue with Google")).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 });

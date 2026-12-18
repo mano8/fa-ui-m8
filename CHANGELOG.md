@@ -107,6 +107,25 @@ entry rather than a per-release history.
 
 ### Changed
 
+- **Every sign-in failure is shown on the login page.** The OAuth callback
+  page no longer shows an error page of its own. On any failure it sends the
+  browser back to `/<locale>/auth/login#auth_error=<code>`, and the login page
+  shows the translated message in an alert above the form, where the user can
+  try again. The fragment is then dropped, so a reload shows the form alone.
+  - **Codes:** `signin_failed` is used for the issuer's
+    `<provider>_signin_failed` (a refused account, a cancelled consent) and
+    for any provider error such as `access_denied`. `exchange_failed` is a
+    failed code exchange. `missing_code` is a callback with no code.
+  - **No echo:** only these codes travel, never the issuer's or a
+    provider's text. An unknown value reads as `signin_failed`, and a
+    fragment never reaches a server log.
+  - **Wording:** the two technical messages are reworded in en, es and fr
+    ("Sign-in could not be completed…", "The sign-in response was
+    incomplete…"). The unused `returnToLogin` string is removed.
+  - **Code:** `readLoginError` and `loginErrorHash` in
+    `src/lib/oauthProviders.ts` replace `isSigninFailureCode`, under the 100%
+    coverage gate.
+
 - **`tepochtli/fa-auth-m8` `2.4.0` → `2.5.2` and
   `tepochtli/media-service-m8` `3.0.6` → `4.0.0`** in `dev_ui_m8` and
   `hardened_ui_m8` (the production overlay's auth pin included), in
