@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   continueWithLabel,
   isProviderId,
-  isSigninFailureCode,
+  loginErrorHash,
   oauthProvidersFromMeta,
   providerDisplayName,
+  readLoginError,
   resolveLoginProviders,
 } from '@/lib/oauthProviders';
 
@@ -77,15 +78,29 @@ describe('labels', () => {
   });
 });
 
-describe('isSigninFailureCode', () => {
-  it.each(['google_signin_failed', 'oauth_signin_failed', 'testprov_signin_failed'])(
-    'recognizes %s',
-    (code) => {
-      expect(isSigninFailureCode(code)).toBe(true);
-    },
-  );
+describe('loginErrorHash', () => {
+  it.each(['signin_failed', 'exchange_failed', 'missing_code'] as const)('carries %s', (code) => {
+    expect(loginErrorHash(code)).toBe(`#auth_error=${code}`);
+    expect(readLoginError(loginErrorHash(code))).toBe(code);
+  });
+});
 
-  it.each(['access_denied', 'Something went wrong', '_signin_failed'])('ignores %s', (code) => {
-    expect(isSigninFailureCode(code)).toBe(false);
+describe('readLoginError', () => {
+  it.each(['', '#', '#registered=true', '#error=access_denied'])('finds none in %j', (hash) => {
+    expect(readLoginError(hash)).toBeNull();
+  });
+
+  it.each([
+    'google_signin_failed',
+    'oauth_signin_failed',
+    'access_denied',
+    '',
+    '<script>alert(1)</script>',
+  ])('reads auth_error=%j as signin_failed', (value) => {
+    expect(readLoginError(`#auth_error=${encodeURIComponent(value)}`)).toBe('signin_failed');
+  });
+
+  it('reads the fragment with or without its leading #', () => {
+    expect(readLoginError('auth_error=missing_code')).toBe('missing_code');
   });
 });

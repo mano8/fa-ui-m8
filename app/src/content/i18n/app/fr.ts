@@ -223,11 +223,9 @@ export default {
     callback: {
       signinFailed:
         "La connexion avec ce fournisseur a échoué. Veuillez réessayer.",
-      payloadFailed: "La validation de la réponse OAuth a échoué.",
-      missingCode:
-        "Le code d'autorisation est absent des paramètres de réponse.",
+      payloadFailed: "La connexion n'a pas pu aboutir. Veuillez réessayer.",
+      missingCode: "La réponse de connexion était incomplète. Veuillez réessayer.",
       failureTitle: "Échec de l'authentification",
-      returnToLogin: "Retourner à l'écran de connexion sécurisé",
       finalizing: "Finalisation de l'échange cryptographique sécurisé...",
     },
   },

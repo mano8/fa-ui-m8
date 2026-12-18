@@ -223,11 +223,9 @@ export default {
     callback: {
       signinFailed:
         "El inicio de sesión con este proveedor ha fallado. Inténtalo de nuevo.",
-      payloadFailed: "Falló la validación de la respuesta OAuth.",
-      missingCode:
-        "Falta el código de autorización en los parámetros de respuesta.",
+      payloadFailed: "No se pudo completar el inicio de sesión. Inténtalo de nuevo.",
+      missingCode: "La respuesta de inicio de sesión estaba incompleta. Inténtalo de nuevo.",
       failureTitle: "Error de autenticación",
-      returnToLogin: "Volver a la pantalla de inicio de sesión segura",
       finalizing: "Finalizando el intercambio criptográfico seguro...",
     },
   },

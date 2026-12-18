@@ -67,10 +67,32 @@ export function continueWithLabel(template: string, id: string): string {
 }
 
 /**
- * Whether a callback `error` value is one of the issuer's sign-in failure
- * codes (`google_signin_failed`, `oauth_signin_failed`, any
- * `<provider>_signin_failed`), shown as one neutral message.
+ * Why a sign-in did not complete, as the login page reports it. The callback
+ * page never shows an error itself: it sends the browser back to the login
+ * page with one of these codes.
  */
-export function isSigninFailureCode(error: string): boolean {
-  return /^[a-z][a-z0-9_-]{1,31}_signin_failed$/.test(error);
+export const LOGIN_ERROR_CODES = ['signin_failed', 'exchange_failed', 'missing_code'] as const;
+export type LoginErrorCode = (typeof LOGIN_ERROR_CODES)[number];
+
+/**
+ * The login-page fragment for a failed sign-in: `#auth_error=<code>`. Only a
+ * code from `LOGIN_ERROR_CODES` travels, never the issuer's or a provider's
+ * own text, and a fragment never reaches a server or its logs.
+ */
+export function loginErrorHash(code: LoginErrorCode): string {
+  return `#auth_error=${code}`;
+}
+
+/**
+ * The login error a URL fragment carries, or `null` when it carries none.
+ * Any other `auth_error` value — the issuer's `<provider>_signin_failed`, a
+ * provider's `access_denied`, anything typed by hand — reads as
+ * `signin_failed`, so the page only ever shows a translated message.
+ */
+export function readLoginError(hash: string): LoginErrorCode | null {
+  const value = new URLSearchParams(hash.replace(/^#/, '')).get('auth_error');
+  if (value === null) return null;
+  return (LOGIN_ERROR_CODES as readonly string[]).includes(value)
+    ? (value as LoginErrorCode)
+    : 'signin_failed';
 }
